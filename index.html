@@ -408,9 +408,10 @@ body.tv .mola-bant { font-size: 20px; }
     </div>
     <div id="sTorna" hidden>
       <span class="etiket" id="sTipEt">Ne yapılıyor?<i>*</i></span>
-      <div class="secim uclu" role="radiogroup" aria-labelledby="sTipEt">
+      <div class="secim dortlu" role="radiogroup" aria-labelledby="sTipEt">
         <input type="radio" name="sTip" id="sTipS" value="Silindir"><label for="sTipS">Silindir</label>
         <input type="radio" name="sTip" id="sTipD" value="Dairesel"><label for="sTipD">Dairesel</label>
+        <input type="radio" name="sTip" id="sTipM" value="Mil"><label for="sTipM">Sadece mil</label>
         <input type="radio" name="sTip" id="sTipA" value="Aparat"><label for="sTipA">Aparat</label>
       </div>
       <div id="sAltAlan" hidden>
@@ -1258,7 +1259,8 @@ body.tv .mola-bant { font-size: 20px; }
 
   /* ---------- Torna: sipariş içinde işlemler ---------- */
   function tornaMi() { return !!kimlik && /TORNA/i.test(kimlik.bolum); }
-  function olcuYaz(x) { return x.siparisTip === 'Silindir' ? [x.gobek, x.dis, x.boy].join('x') : (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.gobek !== '' && x.gobek != null ? ' göbek ' + x.gobek : ''); }
+  function olcuYaz(x) { if (x.siparisTip === 'Mil') return (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.boy !== '' && x.boy != null ? 'x' + x.boy : '');
+    return x.siparisTip === 'Silindir' ? [x.gobek, x.dis, x.boy].join('x') : (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.gobek !== '' && x.gobek != null ? ' göbek ' + x.gobek : ''); }
   /** "Dairesel Levha PVC Ø150 göbek 10" gibi tek satır. */
   function tipYazi(x) { return x.siparisTip === 'Aparat' ? 'Aparat · ' + (x.altTip || '') : [x.siparisTip, x.altTip, x.malzeme].filter(Boolean).join(' ') + ' ' + olcuYaz(x); }
   /** Siparişin tipine göre gösterilecek işlemler (Ayarlar - Torna İşlemleri). */
@@ -1305,7 +1307,13 @@ body.tv .mola-bant { font-size: 20px; }
     const tip = secili('sTip'); if (!tip) return { hata: 'Silindir mi dairesel mi, seçin.' };
     const alt = secili('sAlt');
     if (tip === 'Aparat') return alt ? { siparisTip: tip, altTip: alt, malzeme: '', gobek: '', dis: '', boy: '' } : { hata: 'Aparatın hangi makineye yapıldığını seçin.' };
-    if (!alt) return { hata: 'Türünü seçin (' + ALT_TIP[tip].join(' / ') + ').' };
+    if (tip === 'Mil') { // sadece mil işleniyor: taban türü ve göbek sorulmaz
+      const m = { siparisTip: tip, altTip: '', malzeme: '', gobek: '', dis: sayi($('sDis').value), boy: sayi($('sBoy').value) };
+      if (!sayiMi(m.dis)) return { hata: 'Mil çapını mm olarak yazın.', alan: 'sDis' };
+      if (!sayiMi(m.boy)) return { hata: 'Mil boyunu mm olarak yazın.', alan: 'sBoy' };
+      return m;
+    }
+    if (!alt) return { hata: 'Türünü seçin (' + (ALT_TIP[tip] || []).join(' / ') + ').' };
     const malz = alt === 'Levha' ? secili('sMalz') : '';
     if (alt === 'Levha' && !malz) return { hata: 'Levha malzemesini seçin (PE / PP / PVC).' };
     const sil = tip === 'Silindir', gob = !$('aGobek').hidden;
@@ -1318,7 +1326,8 @@ body.tv .mola-bant { font-size: 20px; }
   /** Seçime göre tür / malzeme / ölçü kutularını gösterir; altDegisti: türe göre göbek çapını hazır doldurur. */
   function tornaTipGoster(altDegisti) {
     const t = secili('sTip');
-    $('sAltAlan').hidden = !t; $('sBaglama').hidden = !t || t === 'Aparat'; // aparatta işlem sorulmaz, sadece süre
+    const mil = t === 'Mil';
+    $('sAltAlan').hidden = !t || mil; $('sBaglama').hidden = !t || t === 'Aparat'; // aparatta işlem sorulmaz, sadece süre
     if (t && t !== 'Aparat') sBag.tipDegisti(t);
     if (t && $('sAlt').dataset.tip !== t) {
       $('sAlt').dataset.tip = t;
@@ -1327,11 +1336,11 @@ body.tv .mola-bant { font-size: 20px; }
       $('sAlt').innerHTML = altListe(t).map((a, i) => '<input type="radio" name="sAlt" id="sAlt' + i + '" value="' + esc(a) + '"><label for="sAlt' + i + '">' + esc(a) + '</label>').join('');
     }
     const alt = secili('sAlt'), sil = t === 'Silindir';
-    $('sMalzAlan').hidden = alt !== 'Levha';
-    $('sOlcu').hidden = !alt || t === 'Aparat'; // aparatta ölçü sorulmaz
-    $('aGobek').hidden = !sil && alt === 'Yeni kalıp';
-    $('aBoy').hidden = !sil;
-    $('lDis').innerHTML = (sil ? 'Dış çap' : 'Çap') + ' (mm)<i>*</i>';
+    $('sMalzAlan').hidden = mil || alt !== 'Levha';
+    $('sOlcu').hidden = mil ? false : !alt || t === 'Aparat'; // aparatta ölçü sorulmaz
+    $('aGobek').hidden = mil || (!sil && alt === 'Yeni kalıp');
+    $('aBoy').hidden = !sil && !mil;
+    $('lDis').innerHTML = (mil ? 'Mil çapı' : sil ? 'Dış çap' : 'Çap') + ' (mm)<i>*</i>';
     if (altDegisti) {
       const v = sil ? null : GOBEK_VARS[alt];
       if (v != null && (!$('sGobek').value || gobekOto)) { $('sGobek').value = v; gobekOto = true; }
@@ -1435,7 +1444,7 @@ body.tv .mola-bant { font-size: 20px; }
     const tarafYaz = v => radyo().forEach(r => r.checked = r.value === v);
     const durum = () => {
       el('Islem').querySelectorAll('.neden').forEach(b => b.setAttribute('aria-pressed', sec.indexOf(b.dataset.deger) >= 0 ? 'true' : 'false'));
-      const sil = tip === 'Silindir';
+      const sil = tip === 'Silindir' || tip === 'Mil';
       el('TarafAlan').hidden = !sil || obur; el('OburAlan').hidden = !obur;
       if (sil && !tarafElle) tarafYaz(sec.some(ad => tanim(ad).ikiTaraf) ? '1' : 'tek');
       el('AcikAlan').hidden = !sec.some(ad => tanim(ad).aciklama);
@@ -1461,14 +1470,14 @@ body.tv .mola-bant { font-size: 20px; }
         if (o.taraf) { tarafYaz(o.taraf); tarafElle = true; }
         durum();
       },
-      tipDegisti(t) { if (t !== tip) api.ciz({ tip: t, onerilen: sec.slice() }); },
+      tipDegisti(t) { if (t !== tip) api.ciz({ tip: t, onerilen: sec.length ? sec.slice() : t === 'Mil' ? ['Mil işleme'] : [] }); },
       /** {islemler, ad, sira, aciklama, ayar} ya da {hata} */
       oku() {
         if (!sec.length) return { hata: 'Bu bağlamada yapılacak işlemi seçin (birden fazla seçebilirsiniz).' };
         const sirali = islemListesi(tip).map(x => x.ad).filter(ad => sec.indexOf(ad) >= 0);
         const ac = el('Acik').value.trim();
         if (!el('AcikAlan').hidden && !ac) { el('Acik').classList.add('hatali'); el('Acik').focus(); return { hata: 'Ne yapıldığını kısaca yazın (örn. kama açma).' }; }
-        const r = tip === 'Silindir' ? [...radyo()].find(x => x.checked) : null;
+        const r = tip === 'Silindir' || tip === 'Mil' ? [...radyo()].find(x => x.checked) : null;
         const sira = obur ? TARAF['2'] : TARAF[r ? r.value : 'tek'] || '', ad = sirali.join(' + ');
         const bek = ikinci(sira) && !eslesen && K().siparis ? bekleyenTaraf(K().siparis)[0] : null;
         return { islemler: sirali, ad, sira, eslesen: ikinci(sira) ? (eslesen || (bek ? bek.ad : ad)) : '', aciklama: ac, ayar: el('Ayar').checked };
@@ -1744,8 +1753,13 @@ body.tv .mola-bant { font-size: 20px; }
   /** Tornada sadece tornaya ait duruş nedenleri (Ayarlar - Torna İşlemleri, F sütunu). */
   function nedenListesi() {
     const t = tornaMi() ? (AYAR.tornaNedenler || VARSAYILAN.tornaNedenler) : null;
-    return t && t.length ? AYAR.nedenler.filter(n => t.indexOf(n) >= 0 || n === 'DİĞER') : AYAR.nedenler;
+    const l = t && t.length ? AYAR.nedenler.filter(n => t.indexOf(n) >= 0 || n === 'DİĞER') : AYAR.nedenler.slice();
+    // Cuma namazı sadece cuma günü görünür ve listenin başına gelir
+    const i = l.indexOf(CUMA_NAMAZI); if (i >= 0) l.splice(i, 1);
+    if (new Date().getDay() === 5 && AYAR.nedenler.indexOf(CUMA_NAMAZI) >= 0) l.unshift(CUMA_NAMAZI);
+    return l;
   }
+  const CUMA_NAMAZI = 'CUMA NAMAZI';
   function nedenCiz(kap, ekstra) {
     $(kap).innerHTML = nedenListesi().map(n => '<button type="button" class="neden" aria-pressed="false">' + esc(n) + '</button>').join('') +
       (ekstra ? '<button type="button" class="neden uretim" aria-pressed="false" data-deger="URETIM">' + esc(ekstra) + '</button>' : '');
