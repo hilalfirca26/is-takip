@@ -395,7 +395,7 @@ body.tv .mola-bant { font-size: 20px; }
   <section id="ekBaslat" hidden>
     <div><h1>Sipariş başlat</h1><p class="sub" id="bAlt"></p></div>
     <div class="iki">
-      <div class="alan" id="sNoAlan"><label for="sNo">Sipariş No<i>*</i></label><input id="sNo" autocomplete="off"></div>
+      <div class="alan" id="sNoAlan"><label for="sNo" id="sNoEt">Sipariş No<i>*</i></label><input id="sNo" autocomplete="off"></div>
       <div class="alan"><label for="sAdet" id="sAdetEt">Yapılacak Adet<i>*</i></label><input id="sAdet" inputmode="numeric" autocomplete="off"></div>
     </div>
     <p class="sub" id="sAdetIpucu" hidden></p>
@@ -1336,6 +1336,7 @@ body.tv .mola-bant { font-size: 20px; }
       $('sAlt').innerHTML = altListe(t).map((a, i) => '<input type="radio" name="sAlt" id="sAlt' + i + '" value="' + esc(a) + '"><label for="sAlt' + i + '">' + esc(a) + '</label>').join('');
     }
     const alt = secili('sAlt'), sil = t === 'Silindir';
+    $('sNoEt').innerHTML = t === 'Aparat' ? 'Sipariş No <small>(aparatta zorunlu değil)</small>' : 'Sipariş No<i>*</i>';
     $('sMalzAlan').hidden = mil || alt !== 'Levha';
     $('sOlcu').hidden = mil ? false : !alt || t === 'Aparat'; // aparatta ölçü sorulmaz
     $('aGobek').hidden = mil || (!sil && alt === 'Yeni kalıp');
@@ -2115,12 +2116,13 @@ body.tv .mola-bant { font-size: 20px; }
         const u = stokUrun === 'Diğer' ? $('sStokDiger').value.trim() : stokUrun;
         if (!u) return isaret('sStokDiger', 'Ürünün adını yazın.');
         no = 'STOK - ' + u;
-      } else if (!no) return isaret('sNo', 'Sipariş numarasını yazın.');
+      } else if (!no && !(tornaMi() && secili('sTip') === 'Aparat')) return isaret('sNo', 'Sipariş numarasını yazın.');
       const sipAdet = sayi($('sAdet').value);
       if (!(stokMod && sipAdet === '') && (sipAdet === '' || !Number.isInteger(sipAdet) || sipAdet <= 0)) return isaret('sAdet', stokMod ? 'Adet tam sayı olmalı ya da boş bırakın.' : 'Yapılacak adedi yazın.');
       if (k.siparis) return hata('bHata', 'Açık bir sipariş var (' + k.siparis.no + '). Önce onu kapatın.');
       const tv = tornaMi() ? tornaOlcuOku() : null;
       if (tv && tv.hata) return tv.alan ? isaret(tv.alan, tv.hata) : hata('bHata', tv.hata);
+      if (!no) no = 'APARAT - ' + (tv && tv.altTip || ''); // aparat siparişsiz yapılabilir
       const bg = !tornaMi() ? null : tv.siparisTip === 'Aparat' ? { ad: 'Aparat · ' + tv.altTip, islemler: ['Aparat'], sira: '', aciklama: '', ayar: false } : sBag.oku();
       if (bg && bg.hata) return hata('bHata', bg.hata);
       if (bg && bg.ayar && k.durus) return hata('bHata', 'Devam eden bir duruş var. Önce onu bitirin.');
