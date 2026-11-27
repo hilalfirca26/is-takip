@@ -342,7 +342,10 @@ body.tv .mola-bant { font-size: 20px; }
       <div class="bilgi" id="kSipBilgi"></div>
       <p class="not-yazi" id="kSipNot" hidden></p>
       <p class="uyari" id="kSipUyari" hidden></p>
-      <button class="btn btn-ana btn-dev" id="bSipKapat" type="button">Siparişi Kapat</button>
+      <p class="uyari" id="kMesai" hidden><b>Mesai sonrası çalışıyorsun.</b> Bırakınca “Bıraktım”a bas; adet o zaman sorulur, bitiş saati o an olur.</p>
+      <button class="btn btn-ana btn-dev" id="bBiraktim" type="button" hidden>Bıraktım</button>
+      <button class="btn btn-ana btn-dev" id="bSipKapat" type="button">Siparişi Bitir</button>
+      <button class="btn btn-ikincil" id="bBeklet" type="button">Başka işe geç (bu iş beklesin)</button>
       <button class="link" id="bSipNot" type="button">Not ekle (iş yavaş gidiyor, malzeme sorunu…)</button>
     </div>
 
@@ -354,7 +357,7 @@ body.tv .mola-bant { font-size: 20px; }
     </div>
 
     <div class="kart devamkart" id="kDevam" hidden>
-      <div class="ust"><span class="etk">Yarım kalan siparişler</span></div>
+      <div class="ust"><span class="etk">Bekleyen işler</span></div>
       <div class="devam-liste" id="kDevamListe"></div>
     </div>
 
@@ -494,6 +497,23 @@ body.tv .mola-bant { font-size: 20px; }
     <button class="btn btn-ikincil" id="bIbKapat" type="button">Bu sipariş bitti, siparişi kapat</button>
   </section>
 
+  <section id="ekBeklet" hidden>
+    <div><h1 id="bkBaslik">Başka işe geçiyorsun</h1><p class="sub" id="bkAlt"></p></div>
+    <p class="uyari-not" id="bkBilgi"></p>
+    <div class="alan" id="bkSaatAlan" hidden><label for="bkSaat">Dün kaçta bıraktın?<i>*</i></label><input type="time" id="bkSaat"></div>
+    <div class="alan" id="bkAdetAlan"><label for="bkAdet" id="bkAdetEt">Kaç parça bitti?</label><input id="bkAdet" inputmode="numeric" autocomplete="off"><p class="sub" id="bkAdetNot" hidden></p></div>
+    <p class="hata" id="bkHata" hidden></p>
+    <button class="btn btn-ikincil" id="bBkMesai" type="button" hidden>Hâlâ çalışıyorum (bırakınca sor)</button>
+  </section>
+
+  <section id="ekDevam" hidden>
+    <div><h1 id="dvBaslik">Dünden devam</h1><p class="sub" id="dvAlt"></p></div>
+    <div class="kart sip"><div class="baslik" id="dvSip"></div><p class="sub" id="dvBag" style="margin:6px 0 0"></p></div>
+    <button class="btn btn-ana btn-dev" id="bDvDevam" type="button">Devam ediyorum</button>
+    <button class="btn btn-ikincil" id="bDvSonraki" type="button">Sonraki bağlamaya geç</button>
+    <button class="btn btn-ikincil" id="bDvBaska" type="button">Başka işe geçtim (bekleyende kalsın)</button>
+  </section>
+
   <section id="ekKapat" hidden>
     <div><h1 id="kpBaslik">Siparişi kapat</h1><p class="sub" id="kpAlt"></p></div>
     <div class="ozet-tablo">
@@ -513,11 +533,11 @@ body.tv .mola-bant { font-size: 20px; }
       <div class="alan"><label for="sDikey">Dikey mesafe (mm)</label><input id="sDikey" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="uyari-not" id="kpTaraf" hidden></p>
-    <div class="alan">
+    <div class="alan" id="kpSonucAlan">
       <span class="etiket" id="kpSonucEt">Sipariş bitti mi?<i>*</i></span>
       <div class="secim" role="radiogroup" aria-labelledby="kpSonucEt">
         <input type="radio" name="kpSonuc" id="kpBitti" value="Tamamlandı"><label for="kpBitti">Bitti</label>
-        <input type="radio" name="kpSonuc" id="kpYarim" value="Yarım bırakıldı"><label for="kpYarim">Yarım bıraktım, başka işe geçiyorum</label>
+        <input type="radio" name="kpSonuc" id="kpYarim" value="Yarım bırakıldı"><label for="kpYarim" id="kpYarimEt">Bitmedi, bekleyene al</label>
       </div>
     </div>
     <div class="alan">
@@ -529,7 +549,7 @@ body.tv .mola-bant { font-size: 20px; }
       </div>
     </div>
     <div class="alan"><label for="kpNot">Not</label><textarea id="kpNot" placeholder="İsteğe bağlı"></textarea></div>
-    <button class="btn btn-ikincil" id="bMesai" type="button" hidden>Mesaiye kalıyorum, sipariş açık kalsın</button>
+    <button class="btn btn-ikincil" id="bMesai" type="button" hidden>Hâlâ çalışıyorum (bırakınca sor)</button>
     <p class="uyari" id="kpUyari" hidden></p>
     <p class="hata" id="kpHata" hidden></p>
   </section>
@@ -560,6 +580,7 @@ body.tv .mola-bant { font-size: 20px; }
     <div class="nedenler fazla" id="fzSecim" role="group" aria-label="Fazla adet ne oldu">
       <button type="button" class="neden" data-k="stok" id="fzStok"></button>
       <button type="button" class="neden" data-k="sip" id="fzSip"></button>
+      <button type="button" class="neden" data-k="eksikKapat" id="fzEksik" hidden>Eksik kaldı, yapılmayacak · siparişi kapat</button>
       <button type="button" class="neden" data-k="yanlis">Adedi yanlış yazdım, düzelteyim</button>
     </div>
   </section>
@@ -889,12 +910,12 @@ body.tv .mola-bant { font-size: 20px; }
   }
 
   /* ---------- Ekranlar ---------- */
-  const ALT = { ekIslem: 'Bağlamayı Başlat', ekIslemBitir: 'Yeni Bağlama', ekBaslat: 'Siparişi Başlat', ekKapat: 'Siparişi Kapat', ekDurus: 'Duruşu Başlat', ekBitir: 'Duruşu Bitir', ekBosluk: 'Kaydet ve Devam Et', ekEkle: 'Duruşu Ekle', ekNot: 'Notu Kaydet', ekAriza: 'Arızayı Kapat', ekDuzelt: 'Düzeltmeyi Kaydet', ekSifre: 'Onayla' };
+  const ALT = { ekIslem: 'Bağlamayı Başlat', ekIslemBitir: 'Yeni Bağlama', ekBaslat: 'Siparişi Başlat', ekKapat: 'Siparişi Bitir', ekBeklet: 'Kaydet, beklemeye al', ekDurus: 'Duruşu Başlat', ekBitir: 'Duruşu Bitir', ekBosluk: 'Kaydet ve Devam Et', ekEkle: 'Duruşu Ekle', ekNot: 'Notu Kaydet', ekAriza: 'Arızayı Kapat', ekDuzelt: 'Düzeltmeyi Kaydet', ekSifre: 'Onayla' };
   const DUR_EKRAN = { ekDurus: 1, ekBitir: 1, ekEkle: 1, ekAriza: 1 };
   function goster(ad) {
     ekran = ad;
     ['ekYukle', 'ekGiris', 'ekAna', 'ekBaslat', 'ekKapat', 'ekDurus', 'ekBitir', 'ekBosluk', 'ekEkle', 'ekNot', 'ekOzet', 'ekDuzelt', 'ekSifre', 'ekPanel', 'ekPanelGun',
-      'ekIslem', 'ekIslemBitir', 'ekCncBas', 'ekAriza', 'ekFazla'].forEach(id => $(id).hidden = id !== ad);
+      'ekIslem', 'ekIslemBitir', 'ekCncBas', 'ekAriza', 'ekFazla', 'ekBeklet', 'ekDevam'].forEach(id => $(id).hidden = id !== ad);
     $('altBar').hidden = !ALT[ad];
     if (ALT[ad]) { $('altOnay').textContent = ALT[ad]; $('altOnay').className = 'btn ' + (DUR_EKRAN[ad] ? 'btn-dur' : 'btn-ana'); }
     $('kimBtn').hidden = !kimlik || ad === 'ekGiris' || ad === 'ekPanel' || ad === 'ekPanelGun';
@@ -1065,6 +1086,8 @@ body.tv .mola-bant { font-size: 20px; }
     $('kDevamListe').innerHTML = yk.map(x => { const g = x.g, gun = gunAnahtar(g.bit) === gunAnahtar(Date.now()) ? 'bugün' : gunAnahtar(g.bit) === gunAnahtar(Date.now() - 86400000) ? 'dün' : new Date(g.bit).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
       const ad = g.sipAdet !== '' && g.sipAdet != null ? (Number(g.sipAdet) - Number(g.kalan)) : null;
       const tamami = g.kalan !== '' && g.kalan != null && Number(g.kalan) === 0; // adedin hepsi yazıldı ama iş bitmedi (ör. tornada kalan işlem)
+      if (g.park) return '<div class="devam-oge"><div><b>Sipariş ' + esc(g.no) + '</b><span>' + esc(islemAdi(g.park)) + ' · ' + esc(g.park.toplam) + (g.sipAdet !== '' && g.sipAdet != null ? ' / ' + esc(g.sipAdet) : '') + ' bitti · ' +
+        gun + ' ' + saatYaz(g.bit) + '’de bırakıldı' + (x.kim && x.kim !== kimlik.personel ? ' · ' + esc(x.kim) : '') + '</span></div><button class="btn btn-ikincil" type="button" data-no="' + esc(g.no) + '">Devam et</button></div>';
       return '<div class="devam-oge"><div><b>Sipariş ' + esc(g.no) + '</b><span>' + (tamami ? esc(g.sipAdet) + ' adet yazıldı, iş bitmedi · ' : g.kalan !== '' && g.kalan != null ? (ad != null ? esc(g.sipAdet) + ' adetin ' + ad + ' adedi yapıldı · ' : '') + 'kalan ' + esc(g.kalan) + ' adet · ' : '') +
         gun + ' ' + saatYaz(g.bit) + (x.kim && x.kim !== kimlik.personel ? ' · ' + esc(x.kim) : '') + sonIslem(g) + '</span></div><button class="btn btn-ikincil" type="button" data-no="' + esc(g.no) + '">Devam et</button></div>'; }).join('');
     $('kSiparis').hidden = !s; $('bSipBaslat').hidden = !!s;
@@ -1072,8 +1095,11 @@ body.tv .mola-bant { font-size: 20px; }
     const apr = !!(s && s.siparisTip === 'Aparat'); // aparat: bağlama yok, siparişin süresi = aparatın süresi
     $('kIslem').hidden = !isl || apr; $('bIslemBaslat').hidden = apr || !(tor && s && !s.islem && !(s.bekleyenBag && d));
     $('kSipSayac').hidden = !!isl && !apr; // tornada tek sayaç: bağlamanınki
-    $('bSipKapat').className = 'btn ' + (isl && !apr ? 'btn-ikincil' : 'btn-ana btn-dev'); // işlem sürerken asıl düğme "İşlem bitti"
-    if (isl) { $('kIslemAd').textContent = islemAdi(isl) + (isl.aciklama ? ' · ' + isl.aciklama : ''); $('kIslemBas').textContent = 'Başladı ' + saatYaz(isl.bas); }
+    $('bSipKapat').className = 'btn btn-ana btn-dev';
+    $('bSipKapat').hidden = !!(isl && !apr); // bağlama sürerken: "Bağlama bitti" ya da "Başka işe geç"
+    $('bBeklet').hidden = !s || !!(s && s.mesai);
+    $('kMesai').hidden = $('bBiraktim').hidden = !(s && s.mesai);
+    if (isl) { $('kIslemAd').textContent = islemAdi(isl) + (isl.aciklama ? ' · ' + isl.aciklama : '') + (isl.onceki ? ' · devam (önceden ' + isl.onceki + ' adet)' : ''); $('kIslemBas').textContent = 'Başladı ' + saatYaz(isl.bas); }
     $('kDurus').hidden = !d; $('bDurusBaslat').hidden = !!d;
     $('kBosluk').hidden = !b;
     if (s) {
@@ -1096,24 +1122,29 @@ body.tv .mola-bant { font-size: 20px; }
   /* ---------- Gün sonu: açık sipariş için "kaç adet yaptın?" kendiliğinden sorulur ---------- */
   let gsModu = false, gsSaat = '', gsZaman = null;
   function gunSonuKontrol() {
-    const k = K(), s = k.siparis; if (!s || izleme()) return false;
+    const k = K(), s = k.siparis; if (!s || izleme() || s.mesai) return false;
     const gs = gunSonuBas(s.bas), now = new Date();
+    if (tornaMi() && s.siparisTip !== 'Aparat' && gunAnahtar(s.bas) !== gunAnahtar(now)) return false; // ertesi gün: sabahKontrol sorar
     if (!(now >= gs) || !(new Date(s.bas) < gs) || s.gunSonuSoruldu === gunAnahtar(now)) return false;
     s.gunSonuSoruldu = gunAnahtar(now); kaydet();
     gsModu = true; gsZaman = gs; gsSaat = saatYaz(gs);
+    if (tornaMi() && s.siparisTip !== 'Aparat') { bekletAc('gunsonu'); return true; }
     $('bSipKapat').click();
     return true;
   }
   function gunSonuUygula() {
     const s = K().siparis; if (!s || !gsModu || ekran !== 'ekKapat') return;
-    $('kpBaslik').textContent = 'Gün bitti · Sipariş ' + s.no;
+    kpMod = 'gunsonu';
+    $('kpBaslik').textContent = (gunAnahtar(s.bas) === gunAnahtar(Date.now()) ? 'Gün bitiyor' : 'Dün kaydedilmeden kalmış') + ' · Sipariş ' + s.no;
     $('kpBitisAlan').hidden = false; $('kpBitisAc').hidden = true; $('kpBitis').value = gsSaat;
-    $('kpBitisIpucu').textContent = 'Bitiş gün sonu (' + gsSaat + ') olarak yazıldı. Bugün kaç adet yaptığını gir; sipariş bitmediyse “Yarım bıraktım” seçili kalsın.';
+    $('kpBitisIpucu').textContent = 'Bitiş gün sonu (' + gsSaat + ') olarak yazıldı. Bugün kaç adet yaptığını gir; bitmediyse sipariş bekleyene alınır, yarın kaldığın yerden devam edersin.';
+    $('kpSonucAlan').hidden = false; $('kpYarimEt').textContent = 'Bitmedi, yarın devam';
     if (!document.querySelector('input[name="kpSonuc"]:checked')) $('kpYarim').checked = true;
     $('bMesai').hidden = gunAnahtar(s.bas) !== gunAnahtar(Date.now());
+    $('altOnay').textContent = 'Kaydet';
     kapatOzet();
   }
-  $('bMesai').addEventListener('click', () => { gsModu = false; $('bMesai').hidden = true; goster('ekAna'); ciz(); toast('Mesai: sipariş açık, bitince kendin kapat'); });
+  $('bMesai').addEventListener('click', () => { const s = K().siparis; if (s) s.mesai = true; kaydet(); gsModu = false; kpMod = ''; $('bMesai').hidden = true; goster('ekAna'); ciz(); toast('Bırakınca “Bıraktım”a bas'); });
   function gunSonuBas(g) {
     const t = vd().temizlik || {}, l = (new Date(g).getDay() === 5 ? t.cuma : t.diger) || [];
     return saatte(g, l.length ? l[0][0] : vd().bitis);
@@ -1123,7 +1154,7 @@ body.tv .mola-bant { font-size: 20px; }
     const uzun = dun || gecen(s.bas) > 10 * 3600000;
     const gunSonu = !dun && Date.now() >= gunSonuBas(Date.now()).getTime();
     const m = dun ? 'Bu sipariş önceki günden açık kalmış. Kapatırken dünkü bitiş saatini kontrol edin.'
-      : gunSonu ? 'Gün bitiyor. İş bittiyse “Bitti”, bitmediyse “Yarım bıraktım” seçerek siparişi şimdi kapatın; yarın yeniden başlatırsınız.'
+      : gunSonu && !s.mesai ? 'Gün bitiyor. Hiçbir şeyi kapatma; tablet bugün kaç parça bittiğini soracak.'
       : uzun ? 'Bu sipariş 10 saatten uzun süredir açık. Kapatırken gerçek bitiş saatini girin.' : '';
     if ($('kSipUyari').textContent !== m) $('kSipUyari').textContent = m;
     $('kSipUyari').hidden = !m;
@@ -1187,7 +1218,7 @@ body.tv .mola-bant { font-size: 20px; }
   function tik() {
     if (Date.now() - sonOto > 30000) { sonOto = Date.now(); if (otoKapat()) return ciz(); }
     if (!kimlik || ekran === 'ekGiris' || ekran === 'ekYukle') return;
-    if (ekran === 'ekAna' && !mesgul && gunSonuKontrol()) return;
+    if (ekran === 'ekAna' && !mesgul && (gunSonuKontrol() || sabahKontrol())) return;
     const k = K(), mola = molaSimdi(gunMolaListe(new Date()));
     $('kMola').hidden = !mola;
     if (mola) $('kMola').innerHTML = '<b>' + mola.ad + ' (' + mola.bas + '–' + mola.bit + ')</b> · Süreler mola bitene kadar durdu, kendiliğinden devam eder. Mola için duruş girmeyin.';
@@ -1517,7 +1548,8 @@ body.tv .mola-bant { font-size: 20px; }
     $('ibAlt').textContent = islemAdi(i) + ' · başladı ' + saatYaz(i.bas) + ' · ' + dk(islemMs(k, i)) + ' dk (duruşlar ve molalar hariç)' +
       (dun ? ' · Bağlama önceki gün başlamış: bitişi o günün mesai sonu sayılır.' : '');
     const ilkTaraf = birinci(i.sira), d = ikinci(i.sira) ? tarafDurumu(s)[i.eslesen || i.ad] : null;
-    $('ibAdet').value = d && d.b1 > d.b2 ? d.b1 - d.b2 : (s.sipAdet == null ? '' : s.sipAdet); $('ibAdet').classList.remove('hatali');
+    $('ibAdet').value = d && d.b1 > d.b2 ? d.b1 - d.b2 : i.onceki ? (s.sipAdet === '' || s.sipAdet == null ? '' : Math.max(0, Number(s.sipAdet) - Number(i.onceki))) : (s.sipAdet == null ? '' : s.sipAdet); $('ibAdet').classList.remove('hatali');
+    if (i.onceki) $('ibAlt').textContent += ' · Önceden ' + i.onceki + ' adet yazılmıştı; sadece bu bölümde bitenleri yazın.';
     $('ibOnce').value = ''; $('ibOnceAlan').hidden = true; $('ibOnceAc').hidden = dun;
     $('bIbKapat').textContent = ilkTaraf ? 'Siparişi şimdi kapat (öbür taraf sonra yapılacak)' : kapat ? 'Bağlamayı bitir ve siparişi kapat' : 'Sipariş bitti, siparişi kapat';
     hata('ibHata', ''); goster('ekIslemBitir');
@@ -1574,7 +1606,9 @@ body.tv .mola-bant { font-size: 20px; }
   const cncMi = () => { const b = AYAR.bolumler.find(x => x.ad === kimlik.bolum); return !!(b && b.cnc); };
   let devamNo = null;
   $('bSipBaslat').addEventListener('click', () => { devamNo = null; if (bosluk()) return boslukAc('siparis'); siparisFormu(); });
-  $('kDevamListe').addEventListener('click', e => { const b = e.target.closest('button[data-no]'); if (!b) return; devamNo = b.dataset.no; if (bosluk()) return boslukAc('siparis'); siparisFormu(); });
+  $('kDevamListe').addEventListener('click', e => { const b = e.target.closest('button[data-no]'); if (!b) return;
+    const x = yarimKalanlar().find(y => String(y.g.no) === b.dataset.no); if (x) return devamAc(x.g, false);
+    devamNo = b.dataset.no; if (bosluk()) return boslukAc('siparis'); siparisFormu(); });
   /** Yarım kalan kartında: son yapılan işlem ve bekleyen 2. işlem */
   function sonIslem(g) {
     const l = g.islemler || [], son = l[l.length - 1]; if (!son) return '';
@@ -1697,6 +1731,7 @@ body.tv .mola-bant { font-size: 20px; }
     $('kpBitisIpucu').textContent = sipBol ? 'Bitiş şu an kabul edilir. Bugün daha önce bittiyse saati düzeltin.' : dun ? 'Sipariş ' + new Date(s.bas).toLocaleDateString('tr-TR') + ' günü başlamış. Bitiş o günün mesai sonu olarak dolduruldu; iş daha önce bittiyse düzeltin.'
       : (uzun ? 'Sipariş 10 saatten uzun süredir açık. İş daha önce bittiyse gerçek saati yazın; şimdi bittiyse boş bırakın.' : 'Boş bırakırsanız bitiş şu an kabul edilir.');
     document.querySelectorAll('input[name="kpSonuc"]').forEach(r => r.checked = false);
+    kpMod = 'bitir'; $('kpSonucAlan').hidden = true; $('kpBitti').checked = true; $('kpYarimEt').textContent = 'Bitmedi, bekleyene al';
     $('kpBaslik').textContent = 'Sipariş ' + s.no;
     $('kpAlt').textContent = (sipBol ? 'Önceki günden devam · bugün ' + saatYaz(sipBol.bas) + ' itibarıyla' : saatYaz(s.bas) + ' başladı') + ' · şimdi kapatılıyor' + (s.sipAdet ? ' · yapılacak ' + s.sipAdet + ' adet' : '') +
       (delikOnceki ? ' · delik bilgileri önceki kapanıştan dolduruldu, değiştiyse düzeltin' : '');
@@ -1706,9 +1741,16 @@ body.tv .mola-bant { font-size: 20px; }
     if (bek.length) { // 2. işlemi yapılmayan parça bitmiş sayılmaz
       const d = tarafDurumu(s), b = bek[bek.length - 1];
       $('kpAdet').value = (s.islemler || []).filter(x => (x.eslesen || x.ad) === b.ad && ikinci(x.sira)).reduce((t, x) => t + (Number(x.adet) || 0), 0);
-      $('kpYarim').checked = true;
+      $('kpYarim').checked = true; $('kpSonucAlan').hidden = false;
       $('kpTaraf').innerHTML = bek.map(x => '<b>' + esc(x.ad) + '</b>: ilk taraf ' + x.b1 + ' adet, öbür taraf ' + x.b2 + ' adet').join('<br>') +
         '<br>Öbür tarafı işlenmeyen parça bitmiş sayılmaz. Biten adede sadece iki tarafı da işlenenleri yazın; sipariş yarım kalır, devam ederken öbür taraf hazır gelir.';
+    }
+    const oz = tornaMi() && s.siparisTip !== 'Aparat' ? islemOzet(s) : null;
+    if (oz && oz.parcali && !bek.length) { // bekleyenden devam edilen sipariş: işlem toplamları
+      const sa = s.sipAdet === '' || s.sipAdet == null ? null : Number(s.sipAdet);
+      $('kpAdet').value = Math.min.apply(null, oz.l.map(x => x.adet));
+      $('kpTaraf').hidden = false;
+      $('kpTaraf').innerHTML = '<b>Bu siparişin bütün parçaları:</b><br>' + oz.l.map(x => esc(x.ad) + ': <b>' + x.adet + (sa != null ? ' / ' + sa : '') + '</b>' + (sa != null && x.adet < sa ? ' · ' + (sa - x.adet) + ' eksik' : '')).join('<br>');
     }
     kalanGoster();
     $('kpBolNot').hidden = !sipBol;
@@ -1716,7 +1758,161 @@ body.tv .mola-bant { font-size: 20px; }
       ' itibarıyla devam ediliyor. Önceki günkü kısım mesai sonunda (' + saatYaz(sipBol.eskiBit) + ') “yarım” olarak kapanır, bugünkü kısım ayrı kaydedilir. Biten adede tamamlanan parçaların hepsini yazın.';
     hata('kpHata', ''); kapatOzet(); goster('ekKapat'); $('kpAdet').focus();
     $('bMesai').hidden = true; if (gsModu) gunSonuUygula();
+    else if (!$('kpSonucAlan').hidden) $('altOnay').textContent = 'Kaydet';
   });
+  /* ---------- Bekletme (başka işe geç / gün sonu / bıraktım / dün kaçta bıraktın) ve devam ----------
+   * İş bekletilince açık bağlama o ana kadarki adetle kapanır, sipariş "Yarım bırakıldı" (adet 0) olur.
+   * Devam edilince aynı sipariş yeni kayıtla açılır; istenirse aynı bağlama (aynı taraf) kendiliğinden başlar. */
+  const MESAI_ISARET = 'Mesai: temizlik yapılmadı';
+  let kpMod = '', bkMod = '', dvG = null, devamSecim = '';
+  /** Siparişin önceki parçaları dahil bağlama toplamları (işlem / taraf bazında). parcali: önceki parçası var mı */
+  function islemOzet(s) {
+    const o = {}, sira = [], ekle = x => { if (!x || x.adet === '' || x.adet == null) return;
+      const ad = x.sira ? (ikinci(x.sira) ? (x.eslesen || x.ad) + ' · öbür taraf' : x.ad + ' · ilk taraf') : x.ad;
+      if (!(ad in o)) { o[ad] = 0; sira.push(ad); } o[ad] += Number(x.adet) || 0; };
+    let parcali = false;
+    Object.keys(S.kisiler).forEach(a => { const kk = S.kisiler[a]; if (!kk.kim || kk.kim.bolum !== kimlik.bolum || ayriDunya(kk.kim, kimlik)) return;
+      kk.gecmis.forEach(g => { if (g.tur === 'siparis' && String(g.no) === String(s.no) && g.sonuc === 'Yarım bırakıldı' && gecen(g.bit) < 30 * 86400000) { parcali = true; (g.islemler || []).forEach(ekle); } }); });
+    (s.islemler || []).forEach(ekle);
+    return { parcali, l: sira.map(ad => ({ ad, adet: o[ad] })) };
+  }
+  function bekletAc(mod) {
+    const k = K(), s = k.siparis; if (!s) return;
+    bkMod = mod; const i = s.islem, dun = mod === 'dun';
+    $('bkBaslik').textContent = mod === 'gunsonu' ? 'Gün bitiyor' : mod === 'birak' ? 'Bıraktın' : dun ? 'Dün kaçta bıraktın?' : 'Başka işe geçiyorsun';
+    $('bkAlt').textContent = 'Sipariş ' + s.no + (s.sipAdet ? ' · ' + s.sipAdet + ' adet' : '') + ' · ' + etiket();
+    $('bkBilgi').textContent = mod === 'park' ? 'Sipariş kapanmaz, bekleyene alınır. Dönünce “Bekleyen işler”den kaldığın yerden devam edersin.'
+      : mod === 'gunsonu' ? 'Hiçbir şey kapanmıyor: yarın kaldığın yerden devam edersin. Bitiş saati ' + gsSaat + ' yazılacak.'
+      : mod === 'birak' ? 'Bitiş saati şimdi (' + saatYaz(new Date()) + ') yazılacak. Mesaide çalıştığın için bugünün gün sonu temizliği süreden düşülmeyecek.'
+      : 'Bu sipariş dün akşam kaydedilmeden kalmış. Dün kaçta bıraktığını ve kaç parça bittiğini yaz; sonra bugün devam edersin.';
+    $('bkSaatAlan').hidden = !dun;
+    if (dun) { let gs = gunSonuBas(i ? i.bas : s.bas); if (!(gs > new Date(i ? i.bas : s.bas))) gs = saatte(s.bas, vd().bitis); $('bkSaat').value = saatYaz(gs); }
+    $('bkAdetAlan').hidden = !i; $('bkAdet').value = ''; $('bkAdet').classList.remove('hatali');
+    if (i) {
+      $('bkAdetEt').innerHTML = esc(islemAdi(i)) + ': ' + (mod === 'gunsonu' || mod === 'birak' ? 'bugün' : dun ? 'dün' : 'şu ana kadar') + ' kaç parça bitti?<i>*</i>';
+      $('bkAdetNot').hidden = !i.onceki; if (i.onceki) $('bkAdetNot').textContent = 'Önceden ' + i.onceki + ' adet yazılmıştı; sadece bu bölümde bitenleri yazın.';
+    }
+    $('bBkMesai').hidden = mod !== 'gunsonu';
+    hata('bkHata', ''); goster('ekBeklet');
+    $('altOnay').textContent = mod === 'park' ? 'Kaydet, beklemeye al' : dun ? 'Kaydet' : 'Kaydet, yarın devam';
+    if (i) $('bkAdet').focus();
+  }
+  $('bBeklet').addEventListener('click', () => {
+    const s = K().siparis; if (!s) return;
+    if (tornaMi() && s.siparisTip !== 'Aparat') return bekletAc('park');
+    kapatBeklet('park');
+  });
+  $('bBiraktim').addEventListener('click', () => {
+    const s = K().siparis; if (!s) return;
+    if (tornaMi() && s.siparisTip !== 'Aparat') return bekletAc('birak');
+    kapatBeklet('birak');
+  });
+  $('bBkMesai').addEventListener('click', () => { const s = K().siparis; if (s) s.mesai = true; bkMod = ''; gsModu = false; kaydet(); goster('ekAna'); ciz(); toast('Bırakınca “Bıraktım”a bas'); });
+  /** CNC / aparat: sipariş ekranı "beklet" kipinde (adet yazılır, sipariş bekleyene alınır) */
+  function kapatBeklet(mod) {
+    const s = K().siparis; if (!s) return;
+    gsModu = false; $('bSipKapat').click(); kpMod = mod;
+    $('kpSonucAlan').hidden = true; $('kpYarim').checked = true;
+    $('kpBaslik').textContent = (mod === 'birak' ? 'Bıraktın' : 'Başka işe geçiyorsun') + ' · Sipariş ' + s.no;
+    $('kpBolNot').hidden = false; $('kpBolNot').textContent = mod === 'birak' ? 'Bitiş saati şimdi yazılacak; mesaide çalıştığın için bugünün gün sonu temizliği süreden düşülmeyecek. Bugün yaptığın adedi yaz.'
+      : 'Şu ana kadar yaptığın adedi yaz. Sipariş bekleyene alınır; dönünce “Bekleyen işler”den devam edersin.';
+    $('altOnay').textContent = mod === 'birak' ? 'Kaydet, yarın devam' : 'Kaydet, beklemeye al';
+  }
+  function bekletKaydet() {
+    const k = K(), s = k.siparis; if (!s) return goster('ekAna');
+    const i = s.islem, simdi = new Date();
+    let bit = simdi, adet = '';
+    if (bkMod === 'gunsonu' && gsZaman && gsZaman > new Date(s.bas) && gsZaman < simdi) bit = gsZaman;
+    if (bkMod === 'dun') {
+      const v = $('bkSaat').value, ref = new Date(i ? i.bas : s.bas);
+      if (!v) { $('bkSaat').classList.add('hatali'); return hata('bkHata', 'Dün kaçta bıraktığını yaz.'); }
+      bit = saatte(ref, v);
+      if (!(bit > ref) || bit > simdi) { $('bkSaat').classList.add('hatali'); return hata('bkHata', 'Saat, başladığın ' + saatYaz(ref) + '’den sonra olmalı.'); }
+    }
+    if (i) {
+      adet = sayi($('bkAdet').value);
+      if (adet === '' || !Number.isInteger(adet) || adet < 0) { $('bkAdet').classList.add('hatali'); $('bkAdet').focus(); return hata('bkHata', 'Kaç parça bittiğini yaz (hiç bitmediyse 0).'); }
+      if (!(bit > new Date(i.bas))) bit = simdi;
+    }
+    const mesai = bkMod === 'birak' || (bkMod === 'dun' && s.mesai);
+    const iz = { park: 'Başka işe geçildi', gunsonu: 'Gün sonu, ertesi gün devam', birak: 'Mesai sonrası bırakıldı', dun: 'Bitiş ertesi gün girildi' }[bkMod] || '';
+    const isaret = [iz, mesai ? MESAI_ISARET : ''].filter(Boolean).join(' · ');
+    let park = null;
+    if (i) { park = { ad: i.ad, islemler: i.islemler || [i.ad], sira: i.sira || '', eslesen: i.eslesen || '', aciklama: i.aciklama || '', toplam: (Number(i.onceki) || 0) + adet }; islemKapatYerel(k, i, bit, adet, isaret); }
+    const mod = bkMod, no = s.no;
+    siparisBekletYerel(k, s, bit, { park, isaret, devamSor: mod !== 'park',
+      kontrol: mod === 'dun' ? { konu: 'Sipariş ertesi gün kaydedildi', aciklama: 'Sipariş ' + no + ' dün akşam kaydedilmemişti; bitiş ' + saatYaz(bit) + ' olarak ertesi gün girildi' + (i ? ', ' + islemAdi(i) + ' ' + adet + ' adet' : '') + '.' } : null });
+    bkMod = '';
+    if (mod === 'dun') { const g = k.gecmis[k.gecmis.length - 1]; g.devamSoruldu = gunAnahtar(Date.now()); kaydet(); toast('Dünkü kısım kaydedildi'); return devamAc(g, true); }
+    return bitti(mod === 'park' ? 'Sipariş ' + no + ' bekleyene alındı' : 'Kaydedildi · yarın kaldığın yerden devam', () => { if (bosluk()) boslukAc(null); });
+  }
+  /** Siparişi "Yarım bırakıldı" (adet 0) olarak kapatır; bağlamanın adedi bağlamada kalır. */
+  function siparisBekletYerel(k, s, bitis, o) {
+    if (k.durus && k.durus.sipId === s.id) {
+      if (new Date(k.durus.bas) >= bitis) { k.durus.sipId = ''; k.durus.sipNo = ''; k.durus.ayrildi = true; }
+      else durusKapatYerel(k, bitis, 'Siparişle birlikte kapatıldı', null, null);
+    }
+    k.gecmis.forEach(g => { if (g.tur === 'durus' && g.sipId === s.id && new Date(g.bas) >= bitis) { g.sipId = ''; g.sipNo = ''; g.isaret = [g.isaret, AYRILDI].filter(Boolean).join(' · '); } });
+    if (s.islem) islemKapatYerel(k, s.islem, bitis, '', 'Siparişle birlikte kapatıldı');
+    const b0 = new Date(s.bas), brut = molaHaric(b0, bitis);
+    const ds = Math.min(brut, k.gecmis.filter(g => g.tur === 'durus' && g.sipId === s.id).reduce((t, g) => {
+      const a = Math.max(new Date(g.bas).getTime(), b0.getTime()), b2 = Math.min(new Date(g.bit).getTime(), bitis.getTime());
+      return t + (b2 > a ? molaHaric(a, b2) : 0); }, 0));
+    const isaret = [s.isaret, o.isaret].filter(Boolean).join(' · ');
+    const ev = olay(k, 'SK', { id: s.id, t: bitis.toISOString(), basilan: new Date().toISOString(), adet: 0, fire: 0, delik: '', yatay: '', dikey: '', sonuc: 'Yarım bırakıldı', not: '', isaret }, o.kontrol || null);
+    k.gecmis.push({ tur: 'siparis', id: s.id, no: s.no, bas: s.bas, bit: bitis.toISOString(), brut, durus: ds, adet: 0, fire: 0,
+      sipAdet: s.sipAdet == null ? '' : s.sipAdet, kalan: kalanHesap(s.sipAdet, 0), stok: '', stoktan: '',
+      siparisTip: s.siparisTip || '', altTip: s.altTip || '', malzeme: s.malzeme || '', gobek: s.gobek, dis: s.dis, boy: s.boy, islemler: s.islemler || [],
+      sonuc: 'Yarım bırakıldı', isaret, oid: ev.oid, delik: '', yatay: '', dikey: '', notlar: s.notlar || [], park: o.park || null, devamSor: !!o.devamSor });
+    k.siparis = null; gsModu = false; sipBol = null;
+    kaydet();
+  }
+  /** Sabah: dünden kalan iş (devam sorusu) ya da dün akşam kaydedilmemiş açık sipariş (dün kaçta bıraktın?) */
+  function sabahKontrol() {
+    if (izleme()) return false;
+    const k = K(), s = k.siparis, bugun = gunAnahtar(Date.now());
+    if (s) {
+      if (!tornaMi() || s.siparisTip === 'Aparat' || gunAnahtar(s.bas) === bugun || s.dunSoruldu === bugun || bolumTespit(k, s)) return false;
+      s.dunSoruldu = bugun; kaydet(); bekletAc('dun'); return true;
+    }
+    const x = yarimKalanlar().find(y => y.g.devamSor && gunAnahtar(y.g.bit) !== bugun && y.g.devamSoruldu !== bugun && y.kim === kimlik.personel);
+    if (!x) return false;
+    x.g.devamSoruldu = bugun; kaydet(); devamAc(x.g, true); return true;
+  }
+  function devamAc(g, sabah) {
+    dvG = g; const p = g.park, tor = tornaMi() && g.siparisTip !== 'Aparat', sa = g.sipAdet !== '' && g.sipAdet != null ? g.sipAdet : '';
+    $('dvBaslik').textContent = sabah ? 'Dünden devam' : 'Bekleyen işe dönüş';
+    $('dvAlt').textContent = etiket();
+    $('dvSip').textContent = 'Sipariş ' + g.no + (g.siparisTip ? ' · ' + tipYazi(g) : '') + (sa !== '' ? ' · ' + sa + ' adet' : '');
+    $('dvBag').innerHTML = p ? 'Kaldığın bağlama: <b>' + esc(islemAdi(p)) + '</b> · ' + (sabah ? 'dün ' : 'şu ana kadar ') + esc(p.toplam) + (sa !== '' ? ' / ' + esc(sa) : '') + ' bitti'
+      : tor ? 'Bağlamalar arasında bırakılmış.' + sonIslem(g) : (g.kalan !== '' && g.kalan != null ? 'Kalan ' + esc(g.kalan) + ' adet' : 'Bekleyen iş') + ' · ' + saatYaz(g.bit) + '’de bırakıldı';
+    $('bDvDevam').textContent = p ? islemAdi(p) + ' bağlamasına devam ediyorum' : tor ? 'Devam ediyorum (bağlama seç)' : 'Devam ediyorum';
+    $('bDvSonraki').hidden = !(tor && p);
+    $('bDvBaska').textContent = sabah ? 'Başka işe geçtim (bekleyende kalsın)' : 'Vazgeç';
+    goster('ekDevam');
+  }
+  $('bDvDevam').addEventListener('click', () => devamBasla(dvG && dvG.park && tornaMi() ? 'ayni' : 'sonraki'));
+  $('bDvSonraki').addEventListener('click', () => devamBasla('sonraki'));
+  $('bDvBaska').addEventListener('click', () => { dvG = null; goster('ekAna'); ciz(); });
+  function devamBasla(hangi) {
+    const g = dvG, k = K(); if (!g) { goster('ekAna'); return ciz(); }
+    if (k.siparis) { goster('ekAna'); ciz(); return toast('Açık bir sipariş var (' + k.siparis.no + ')'); }
+    if (bosluk()) { devamSecim = hangi; return boslukAc('devam'); }
+    devamSecim = '';
+    if (!tornaMi() || g.siparisTip === 'Aparat') { dvG = null; devamNo = g.no; return siparisFormu(); }
+    const simdi = new Date(), id = yeniNo('S'), t = simdi.toISOString();
+    const veri = { id, no: g.no, t, sipAdet: g.sipAdet === '' || g.sipAdet == null ? '' : Number(g.sipAdet), siparisTip: g.siparisTip || '', altTip: g.altTip || '', malzeme: g.malzeme || '', gobek: g.gobek, dis: g.dis, boy: g.boy };
+    if (STOK_ON.test(String(g.no))) veri.stok = true;
+    olay(k, 'SB', veri, null);
+    k.siparis = Object.assign({ bas: t, bitenDurusDk: 0, isaret: 'Bekleyen işten devam', islemler: [] }, veri);
+    dvG = null;
+    if (hangi === 'ayni' && g.park) {
+      islemBaslat(k, k.siparis, g.park, simdi); k.siparis.islem.onceki = g.park.toplam;
+      return bitti('Sipariş ' + g.no + ' devam · ' + islemAdi(k.siparis.islem));
+    }
+    kaydet(); goster('ekAna'); ciz();
+    islemSecAc();
+  }
   /** Önceki günden açık kalan siparişe bugün bağlama / duruş girildiyse: ikiye bölünür (eski gün yarım, bugün ayrı kayıt). */
   let sipBol = null;
   function bolumTespit(k, s) {
@@ -1794,7 +1990,7 @@ body.tv .mola-bant { font-size: 20px; }
   /* ---------- Boşluk ---------- */
   $('bBoslukAcikla').addEventListener('click', () => boslukAc(null));
   function boslukAc(sonra) {
-    const b = bosluk(); if (!b) return sonra === 'siparis' ? siparisFormu() : sonra === 'durus' ? durusFormu() : ciz();
+    const b = bosluk(); if (!b) return sonra === 'siparis' ? siparisFormu() : sonra === 'durus' ? durusFormu() : sonra === 'devam' ? devamBasla(devamSecim) : ciz();
     sonraki = sonra; bsNeden = '';
     nedenCiz('bsNedenler', b.sona && !K().siparis ? 'Üretim yapıyordum, siparişi başlatmayı unuttum' : 'Üretim yapıyordum, kaydı açmayı unuttum');
     $('bsAcik').value = ''; $('bsAcik').classList.remove('hatali'); acikZorunlu('bsAcikEt', 'bsAcik', false);
@@ -1810,7 +2006,7 @@ body.tv .mola-bant { font-size: 20px; }
       saatYaz(b.bas) + '–' + saatYaz(bit) + ' (' + b.dk + ' dk) bu kişiye yazılmadı, o saatlerde makine kayıtsız.' + ($('bsAcik').value.trim() ? ' Not: ' + $('bsAcik').value.trim() : '') });
     (k.aciklanan = k.aciklanan || []).push({ bas: b.bas.toISOString(), bit: bit.toISOString() });
     const sonra = sonraki;
-    bitti('Kaydedildi', () => { if (bosluk()) boslukAc(sonra); else if (sonra === 'siparis') siparisFormu(); else if (sonra === 'durus') durusFormu(); });
+    bitti('Kaydedildi', () => { if (bosluk()) boslukAc(sonra); else if (sonra === 'siparis') siparisFormu(); else if (sonra === 'durus') durusFormu(); else if (sonra === 'devam') devamBasla(devamSecim); });
   });
 
   /* ---------- Unutulan duruşu ekle ---------- */
@@ -2000,7 +2196,7 @@ body.tv .mola-bant { font-size: 20px; }
   /* ---------- Sipariş adedinden fazla yapıldıysa (kapatırken bir kez sorulur) ---------- */
   let fazlaKarar = null, fazlaBekleyen = null;
   function fazlaSor(s, adet, fire, iyi, sa) {
-    fazlaBekleyen = { adet, fire, iyi, sa };
+    fazlaBekleyen = { adet, fire, iyi, sa }; $('fzEksik').hidden = true;
     $('fzBaslik').textContent = 'Sipariş adedinden fazla';
     $('fzAlt').textContent = 'Sipariş ' + s.no + ' · ' + etiket();
     $('fzSoru').textContent = 'Sipariş ' + sa + ' adet, ' + (fire ? 'sağlam ' + iyi + ' adet (' + adet + ' − ' + fire + ' fire)' : iyi + ' adet') + ' yazdınız. Fazla ' + (iyi - sa) + ' adet ne oldu?';
@@ -2015,7 +2211,8 @@ body.tv .mola-bant { font-size: 20px; }
     $('fzAlt').textContent = 'Sipariş ' + s.no + ' · ' + etiket();
     $('fzSoru').textContent = 'Sipariş ' + sa + ' adet, ' + adet + ' adet yazdınız ve “Bitti” dediniz. Kalan ' + (sa - adet) + ' adet ne oldu?';
     $('fzStok').textContent = 'Kalan ' + (sa - adet) + ' adet stoktan karşılandı'; $('fzStok').dataset.k = 'stoktan';
-    $('fzSip').textContent = 'Eksik kaldı, sonra yapılacak (yarım bırak)'; $('fzSip').dataset.k = 'yarim';
+    $('fzSip').textContent = 'Eksik kaldı, sonra yapılacak (bekleyene al)'; $('fzSip').dataset.k = 'yarim';
+    $('fzEksik').hidden = false;
     goster('ekFazla');
   }
   $('fzSecim').addEventListener('click', e => {
@@ -2023,6 +2220,7 @@ body.tv .mola-bant { font-size: 20px; }
     fazlaBekleyen = null;
     if (b.dataset.k === 'yanlis') { goster('ekKapat'); $('kpAdet').focus(); $('kpAdet').select(); return; }
     if (b.dataset.k === 'yarim') { $('kpYarim').checked = true; goster('ekKapat'); onayla(); return; }
+    if (b.dataset.k === 'eksikKapat') { fazlaKarar = { adet: f.adet, fire: f.fire, eksikKapat: f.eksik }; goster('ekKapat'); onayla(); fazlaKarar = null; return; }
     if (b.dataset.k === 'stoktan') { fazlaKarar = { adet: f.adet, fire: f.fire, stoktan: f.eksik }; goster('ekKapat'); onayla(); fazlaKarar = null; return; }
     fazlaKarar = { adet: f.adet, fire: f.fire, stok: b.dataset.k === 'stok' ? f.iyi - f.sa : 0, sipAdet: b.dataset.k === 'sip' ? f.iyi : 0 };
     if (b.dataset.k === 'sip') { const s = K().siparis; if (s) s.sipAdet = f.iyi; }
@@ -2077,7 +2275,8 @@ body.tv .mola-bant { font-size: 20px; }
     if (ekran === 'ekAriza') { arizaDevam = null; if (arizaGeri === 'ekAna') { goster('ekAna'); return void ciz(); } return goster(arizaGeri); }
     if (geriOzet && (ekran === 'ekNot' || ekran === 'ekDuzelt')) { geriOzet = false; return ozetAc(ozetGun); }
     if (ekran === 'ekSifre' && sifreAmac === 'panel' && !kimlik) { girisDoldur(); return goster('ekGiris'); }
-    gsModu = false;
+    if ((ekran === 'ekBeklet' && bkMod === 'gunsonu') || (ekran === 'ekKapat' && kpMod === 'gunsonu')) { const s = K().siparis; if (s) s.mesai = true; kaydet(); }
+    gsModu = false; kpMod = ''; bkMod = '';
     goster('ekAna'); ciz();
   });
   $('altOnay').addEventListener('click', () => {
@@ -2105,6 +2304,7 @@ body.tv .mola-bant { font-size: 20px; }
       return bitti(islemAdi(s.islem) + ' başladı');
     }
     if (ekran === 'ekIslemBitir') return void islemBitirKaydet(false);
+    if (ekran === 'ekBeklet') return void bekletKaydet();
     if (ekran === 'ekAriza') return void arizaKaydet();
     if (ekran === 'ekBaslat') {
       bAlan.forEach(id => $(id).classList.remove('hatali'));
@@ -2177,6 +2377,8 @@ body.tv .mola-bant { font-size: 20px; }
       const yeniSipAdet = fk && fk.sipAdet ? fk.sipAdet : s.sipAdet;
       const stokAdet = stokIsi(s) ? Math.max(0, iyi) : fk && fk.stok ? fk.stok : '';
       hata('kpHata', '');
+      if (kpMod === 'birak' || s.mesai) isaretYazi = [isaretYazi, MESAI_ISARET].filter(Boolean).join(' · ');
+      if (fk && fk.eksikKapat) isaretYazi = [isaretYazi, 'Eksik kapatıldı (' + fk.eksikKapat + ' adet yapılmayacak)'].filter(Boolean).join(' · ');
       isaretYazi = [s.isaret, isaretYazi].filter(Boolean).join(' · ');
       // Bitişten sonra başlayan duruşlar bu siparişe ait değil: sipariş dışına alınır (açıksa açık kalır)
       if (k.durus && k.durus.sipId === s.id) {
@@ -2195,7 +2397,7 @@ body.tv .mola-bant { font-size: 20px; }
       if (s.islem) s.siparisTip === 'Aparat' ? islemKapatYerel(k, s.islem, bitis, adet, '') : islemKapatYerel(k, s.islem, bitis, '', 'Siparişle birlikte kapatıldı');
       const ev = olay(k, 'SK', Object.assign({ id: s.id, t: bitis.toISOString(), basilan: simdi.toISOString(), adet, fire: fire === '' ? 0 : fire,
         delik: cnc ? del : '', yatay: cnc ? yat : '', dikey: cnc ? dik : '',
-        sonuc: sonuc.value, not: $('kpNot').value.trim(), isaret: isaretYazi }, fk ? (fk.stoktan ? { stoktan: fk.stoktan } : fk.stok ? { stok: fk.stok } : { sipAdet: fk.sipAdet }) : {},
+        sonuc: sonuc.value, not: $('kpNot').value.trim(), isaret: isaretYazi }, fk && !fk.eksikKapat ? (fk.stoktan ? { stoktan: fk.stoktan } : fk.stok ? { stok: fk.stok } : { sipAdet: fk.sipAdet }) : {},
         bol ? { bol: { id: bol.id, bas: bol.bas.toISOString(), eskiBit: bol.eskiBit.toISOString() } } : {}), kontrol);
       if (bol) { // yerelde de ikiye böl: eski gün kısmı yarım, bugünkü bağlama ve duruşlar yeni kayda
         const eskiIsl = (s.islemler || []).filter(i => !(i.bas && new Date(i.bas) >= bol.bas));
@@ -2210,7 +2412,8 @@ body.tv .mola-bant { font-size: 20px; }
         sipAdet: yeniSipAdet == null ? '' : yeniSipAdet, kalan: kalanHesap(yeniSipAdet, adet + (Number(stoktan) || 0)), stok: stokAdet, stoktan,
         siparisTip: s.siparisTip || '', altTip: s.altTip || '', malzeme: s.malzeme || '', gobek: s.gobek, dis: s.dis, boy: s.boy, islemler: s.islemler || [],
         sonuc: sonuc.value, isaret: isaretYazi, oid: ev.oid, delik: cnc ? del : '', yatay: cnc ? yat : '', dikey: cnc ? dik : '', notlar: (s.notlar || []).concat($('kpNot').value.trim() ? [{ t: simdi.toISOString(), metin: $('kpNot').value.trim() }] : []) });
-      k.siparis = null; gsModu = false;
+      if (sonuc.value === 'Yarım bırakıldı' && (gsModu || kpMod === 'birak' || kpMod === 'gunsonu')) k.gecmis[k.gecmis.length - 1].devamSor = true;
+      k.siparis = null; gsModu = false; kpMod = '';
       // Bitiş geriye alındıysa arada kalan süreyi hemen sor
       const kal = kalanHesap(yeniSipAdet, adet + (Number(stoktan) || 0));
       sipBol = null;
@@ -2261,7 +2464,7 @@ body.tv .mola-bant { font-size: 20px; }
       }
       const sonra = sonraki;
       // Başka boşluk da varsa sıradakini sor; yoksa kaldığı yerden devam
-      return bitti('Kaydedildi', () => { if (bosluk()) boslukAc(sonra); else if (sonra === 'siparis') siparisFormu(); else if (sonra === 'durus') durusFormu(); });
+      return bitti('Kaydedildi', () => { if (bosluk()) boslukAc(sonra); else if (sonra === 'siparis') siparisFormu(); else if (sonra === 'durus') durusFormu(); else if (sonra === 'devam') devamBasla(devamSecim); });
     }
     if (ekran === 'ekDuzelt') {
       const x = k.gecmis.find(g => g.tur === 'siparis' && g.id === duzeltHedef); if (!x) return goster('ekAna');
