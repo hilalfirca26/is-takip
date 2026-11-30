@@ -276,6 +276,64 @@ body.tv .mola-bant { font-size: 20px; }
 .so-satir em { font-style: normal; color: var(--muted); }
 .so-acik { margin: 0; padding: 8px 0 0 18px; border-top: 1px dashed var(--line); display: grid; gap: 3px; font-size: 14px; }
 .so-acik em { font-style: normal; color: var(--muted); }
+/* ---------- Haftalık makine raporu ---------- */
+body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
+.rp-ust { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; }
+.rp-ust h1 { margin: 0; }
+.rp-dugme { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rp-dugme .btn { width: auto; min-height: 46px; padding: 8px 16px; }
+.rp-ok { min-width: 46px; min-height: 46px; border-radius: 10px; border: 1.5px solid var(--cizgi, #ccd6d2); background: #fff; font: 700 18px inherit; cursor: pointer; }
+#rpHafta { font-size: 18px; min-width: 9.5em; text-align: center; }
+#rpSayfalar { display: flex; flex-direction: column; gap: 18px; }
+.rp-sayfa { background: #fff; color: #15201d; border: 1px solid #d5dedb; border-radius: 6px; padding: 26px 34px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 640px; font-size: 14px; line-height: 1.4; }
+.rp-ust-yazi { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #0d6b57; }
+.rp-sayfa h2 { margin: 0; font-size: 26px; line-height: 1.1; text-transform: none; letter-spacing: 0; color: #15201d; }
+.rp-kapak h1 { text-transform: none; letter-spacing: 0; color: #15201d; }
+.rp-sayfa h3 { margin: 0 0 6px; font-size: 15px; }
+.rp-alt { margin: 0; color: #4a5753; }
+.rp-ic { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.rp-ayak { display: flex; justify-content: space-between; border-top: 1px solid #d5dedb; padding-top: 6px; font-size: 11px; color: #5a6763; }
+.rp-not { font-size: 13px; color: #8a4405; min-height: 1.2em; outline: none; }
+.rp-not:empty::before { content: attr(data-bos); color: #b9c3bf; }
+.rp-not:focus { background: #fff7d6; }
+.rp-kapak { justify-content: center; border-top: 10px solid #0d6b57; }
+.rp-kapak h1 { font-size: 44px; margin: 6px 0 10px; }
+.rp-kapak p { font-size: 17px; margin: 4px 0; }
+.rp-tablo { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rp-tablo th { text-align: left; font-size: 11px; color: #5a6763; font-weight: 600; border-bottom: 2px solid #15201d; padding: 5px 6px; }
+.rp-tablo td { border-bottom: 1px solid #e3e9e7; padding: 5px 6px; vertical-align: top; }
+.rp-tablo .s { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rp-tablo tr.rp-top td { font-weight: 700; border-top: 2px solid #15201d; }
+.rp-sik td { padding: 3px 6px; font-size: 12px; }
+.rp-dokum td:last-child { font-size: 12px; }
+.rp-yok { color: #8a96a0; font-style: italic; }
+.rp-oran { min-width: 150px; position: relative; }
+.rp-oran i { display: block; height: 16px; background: #cfe5dc; border-radius: 3px; }
+.rp-oran b { position: absolute; left: 10px; top: 5px; font-size: 12px; }
+.rp-dip { margin: 0; font-size: 11.5px; color: #5a6763; }
+.rp-kutular { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.rp-kutular div { border: 1px solid #d5dedb; border-left: 5px solid #0d6b57; border-radius: 6px; padding: 8px 12px; }
+.rp-kutular b { display: block; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rp-kutular span { font-size: 12px; color: #5a6763; }
+.rp-iki { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 22px; }
+.rp-grup { margin-bottom: 8px; }
+.rp-grup-bas { display: flex; justify-content: space-between; border-bottom: 1px solid #15201d; margin-bottom: 4px; font-size: 13px; }
+.rp-bar { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr) 8.5em; gap: 8px; align-items: center; font-size: 12px; margin: 2px 0; }
+.rp-bar i { display: block; height: 12px; border-radius: 2px; background: #0d6b57; }
+.rp-op .rp-bar i { background: #c55a11; }
+.rp-cuma .rp-bar i { background: #8a96a0; }
+.rp-bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 760px) { .rp-iki { grid-template-columns: minmax(0, 1fr); } .rp-sayfa { padding: 16px; } .rp-bar { grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 7em; } }
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body.rapor-acik { background: #fff; }
+  body.rapor-acik .top, body.rapor-acik .alt-bar, body.rapor-acik #toast, body.rapor-acik .demo, body.rapor-acik .rp-ust, body.rapor-acik #rpHata, body.rapor-acik main.in > :not(#ekRapor) { display: none !important; }
+  body.rapor-acik main.in { padding: 0; max-width: none; }
+  .rp-sayfa { border: 0; border-radius: 0; min-height: 0; height: 190mm; page-break-after: always; break-after: page; padding: 4mm 6mm; overflow: hidden; }
+  .rp-sayfa:last-child { page-break-after: auto; break-after: auto; }
+  .rp-not:empty { display: none; }
+  .rp-not { background: none !important; }
+}
 </style>
 </head>
 <body>
@@ -383,6 +441,7 @@ body.tv .mola-bant { font-size: 20px; }
     <div class="pn-ust">
       <div><h1>Üretim Paneli</h1><p class="sub" id="pnAlt"></p></div>
       <div class="pn-dugme">
+        <button class="btn btn-ikincil" id="pnRapor" type="button">Haftalık rapor</button>
         <button class="btn btn-ikincil" id="pnTv" type="button">Tam ekran</button>
         <button class="btn btn-ikincil" id="pnCik" type="button">Çık</button>
       </div>
@@ -393,6 +452,20 @@ body.tv .mola-bant { font-size: 20px; }
     <h2 id="pnIstBaslik" hidden>İstasyonlar (makinesiz bölümler · bugün kaydı olanlar)</h2>
     <div class="pn-izgara" id="pnIstasyon"></div>
     <p class="sub" id="pnNot">Süreler bugünün; mola ve temizlik düşülür. Çalışma oranı = çalışma ÷ şu ana kadarki planlanan süre. Tablet internetsizse kayıtlar gecikmeli gelir: kartın altındaki “tablet” satırına bakın.</p>
+  </section>
+
+  <section id="ekRapor" hidden>
+    <div class="rp-ust">
+      <div><h1>Haftalık makine raporu</h1><p class="sub" id="rpAlt"></p></div>
+      <div class="rp-dugme">
+        <button class="rp-ok" id="rpGeri" type="button" aria-label="Önceki hafta">‹</button><b id="rpHafta"></b><button class="rp-ok" id="rpIleri" type="button" aria-label="Sonraki hafta">›</button>
+        <button class="btn btn-ana" id="rpOlustur" type="button">Raporu oluştur</button>
+        <button class="btn btn-ikincil" id="rpYazdir" type="button" hidden>PDF olarak kaydet</button>
+        <button class="btn btn-ikincil" id="rpKapat" type="button">Panele dön</button>
+      </div>
+    </div>
+    <p class="hata" id="rpHata" hidden></p>
+    <div id="rpSayfalar"></div>
   </section>
 
   <section id="ekBaslat" hidden>
@@ -915,10 +988,11 @@ body.tv .mola-bant { font-size: 20px; }
   function goster(ad) {
     ekran = ad;
     ['ekYukle', 'ekGiris', 'ekAna', 'ekBaslat', 'ekKapat', 'ekDurus', 'ekBitir', 'ekBosluk', 'ekEkle', 'ekNot', 'ekOzet', 'ekDuzelt', 'ekSifre', 'ekPanel', 'ekPanelGun',
-      'ekIslem', 'ekIslemBitir', 'ekCncBas', 'ekAriza', 'ekFazla', 'ekBeklet', 'ekDevam'].forEach(id => $(id).hidden = id !== ad);
+      'ekIslem', 'ekIslemBitir', 'ekCncBas', 'ekAriza', 'ekFazla', 'ekBeklet', 'ekDevam', 'ekRapor'].forEach(id => $(id).hidden = id !== ad);
     $('altBar').hidden = !ALT[ad];
     if (ALT[ad]) { $('altOnay').textContent = ALT[ad]; $('altOnay').className = 'btn ' + (DUR_EKRAN[ad] ? 'btn-dur' : 'btn-ana'); }
-    $('kimBtn').hidden = !kimlik || ad === 'ekGiris' || ad === 'ekPanel' || ad === 'ekPanelGun';
+    $('kimBtn').hidden = !kimlik || ad === 'ekGiris' || ad === 'ekPanel' || ad === 'ekPanelGun' || ad === 'ekRapor';
+    document.body.classList.toggle('rapor-acik', ad === 'ekRapor');
     document.body.classList.toggle('panel-acik', ad === 'ekPanel');
     if (ad !== 'ekPanel') panelKapat();
     window.scrollTo(0, 0);
@@ -2723,6 +2797,150 @@ body.tv .mola-bant { font-size: 20px; }
   });
   $('pgGeri').addEventListener('click', () => panelAc(null));
   function panelGir() { if (S.panel) panelAc(null); else sifreAc('panel'); }
+  /* ---------- Haftalık makine raporu (panelden; PC'de "PDF olarak kaydet") ----------
+   * Sunucu (api=rapor) haftanın ham satırlarını verir; sayfalar burada hesaplanıp çizilir.
+   * Kaynak ayrımı: kişisel ihtiyaç ve geç açılış operatör kaynaklı; operatör yok (başka makinede / makine başında kimse yok)
+   * ve diğer bütün nedenler istasyon kaynaklı; cuma namazı ayrı. */
+  const RP_OP = ['KİŞİSEL İHTİYAÇ', 'GEÇ AÇILIŞ'];
+  const RP_BOS = 'MAKİNE BAŞINDA KİMSE YOK';
+  const RP_AD = { 'BAŞKA MAKİNEDE ÇALIŞTIM': 'OPERATÖR YOK (başka makinede)', [RP_BOS]: 'OPERATÖR YOK (makine başında kimse yok)', 'DİĞER': 'LİSTEDE OLMAYAN NEDEN' };
+  const rpKaynak = n => n === CUMA_NAMAZI ? 'cuma' : RP_OP.indexOf(n) >= 0 ? 'op' : 'ist';
+  const rpAd = n => RP_AD[n] || n;
+  let rpPzt = null, rpVeri = null;
+  const rpSayi = x => Math.round(Number(x) || 0).toLocaleString('tr-TR');
+  const rpYuzde = x => (Math.round(x * 1000) / 10).toLocaleString('tr-TR', { minimumFractionDigits: 1 }) + '%';
+  const rpIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const rpGunAd = g => { const d = new Date(g + 'T12:00:00'); return ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0'); };
+  const rpTarih = g => { const d = new Date(g + 'T12:00:00'); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
+  function rpHaftaYaz() {
+    const son = new Date(rpPzt.getTime() + 4 * 864e5);
+    $('rpHafta').textContent = rpTarih(rpIso(rpPzt)).slice(0, 5) + ' – ' + rpTarih(rpIso(son));
+  }
+  function raporAc() {
+    if (!rpPzt) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7); rpPzt = d; }
+    rpHaftaYaz(); $('rpAlt').textContent = 'Haftayı seçip “Raporu oluştur”a basın. Bitince “PDF olarak kaydet” ile yazdırma penceresinden PDF seçin.';
+    hata('rpHata', ''); goster('ekRapor');
+  }
+  $('pnRapor').addEventListener('click', raporAc);
+  $('rpKapat').addEventListener('click', () => panelAc(null));
+  $('rpGeri').addEventListener('click', () => { rpPzt = new Date(rpPzt.getTime() - 7 * 864e5); rpHaftaYaz(); });
+  $('rpIleri').addEventListener('click', () => { rpPzt = new Date(rpPzt.getTime() + 7 * 864e5); rpHaftaYaz(); });
+  $('rpYazdir').addEventListener('click', () => window.print());
+  $('rpOlustur').addEventListener('click', async () => {
+    if (!S.panel) return sifreAc('panel');
+    $('rpOlustur').disabled = true; $('rpOlustur').textContent = 'Hazırlanıyor…'; hata('rpHata', '');
+    try {
+      const ctl = new AbortController(), zam = setTimeout(() => ctl.abort(), 60000);
+      const r = await fetch(API + '?api=rapor&h=' + encodeURIComponent(S.panel) + '&hafta=' + rpIso(rpPzt), { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(zam); const j = await r.json();
+      if (!j || !j.ok) throw new Error(j && j.hata || 'Rapor alınamadı.');
+      rpVeri = j; $('rpSayfalar').innerHTML = raporHtml(j); $('rpYazdir').hidden = false;
+    } catch (e) { hata('rpHata', 'Rapor hazırlanamadı: ' + (e.message || e) + '. İnterneti kontrol edip tekrar deneyin.'); }
+    finally { $('rpOlustur').disabled = false; $('rpOlustur').textContent = 'Raporu oluştur'; }
+  });
+  /** Bir makinenin haftası: günler, duruşlar, üretim, bağlamalar */
+  function rpMakine(v, m) {
+    const gun = {}, dur = {}, ops = new Set();
+    v.gunler.forEach(g => gun[g.g] = { g: g.g, plan: g.plan, kayit: false, net: 0, planli: 0, plansiz: 0, bos: 0, adet: 0, sure: 0, sip: 0, duruslar: [], notlar: [], acik: [] });
+    v.veri.forEach(r => { const x = gun[r.g]; if (!x || r.m !== m) return;
+      if (r.op === '(BOŞ MAKİNE)') { x.bos += r.plan; return; }
+      x.kayit = true; x.net += r.net; x.planli += r.planli; x.plansiz += r.plansiz; });
+    v.duruslar.forEach(d => { const x = gun[d.g]; if (!x || d.m !== m) return; x.kayit = true; ops.add(d.p);
+      x.duruslar.push(d); dur[d.n] = (dur[d.n] || 0) + d.sure; if (d.a) x.acik.push(d.a); });
+    v.siparisler.forEach(s => { const x = gun[s.g]; if (!x || s.m !== m) return; x.kayit = true; ops.add(s.p);
+      if (s.durum !== 'Açık') { x.adet += s.adet; x.sure += s.net; x.sip++; }
+      if (s.not) x.notlar.push(s.not); });
+    Object.values(gun).forEach(x => { if (x.bos) dur[RP_BOS] = (dur[RP_BOS] || 0) + x.bos; });
+    const gl = Object.values(gun);
+    const t = { plan: 0, net: 0, planli: 0, plansiz: 0, kayitsiz: 0, adet: 0, sure: 0, sip: 0, gunSay: 0 };
+    gl.forEach(x => { t.plan += x.plan; if (!x.kayit) { t.kayitsiz += x.plan; return; } t.gunSay++;
+      t.net += x.net; t.planli += x.planli; t.plansiz += x.plansiz; t.kayitsiz += x.bos; t.adet += x.adet; t.sure += x.sure; t.sip += x.sip; });
+    return { m, gl, dur, t, ops: [...ops].filter(Boolean), bag: v.torna.filter(b => b.m === m) };
+  }
+  const rpBarlar = (dur, toplam) => {
+    const gruplar = [['op', 'Operatör kaynaklı'], ['ist', 'İstasyon kaynaklı'], ['cuma', 'Cuma namazı']];
+    const mx = Math.max(1, ...Object.values(dur));
+    return gruplar.map(([k, ad]) => {
+      const l = Object.keys(dur).filter(n => rpKaynak(n) === k && dur[n] > 0).sort((a, b) => dur[b] - dur[a]);
+      if (!l.length) return '';
+      const top = l.reduce((s, n) => s + dur[n], 0);
+      return '<div class="rp-grup rp-' + k + '"><div class="rp-grup-bas"><b>' + ad + '</b><span>' + rpSayi(top) + ' dk · ' + rpYuzde(top / Math.max(1, toplam)) + '</span></div>' +
+        l.map(n => '<div class="rp-bar"><span>' + esc(rpAd(n)) + '</span><i style="width:' + Math.max(2, 100 * dur[n] / mx) + '%"></i><em>' + rpSayi(dur[n]) + ' dk · ' + rpYuzde(dur[n] / Math.max(1, toplam)) + '</em></div>').join('') + '</div>';
+    }).join('');
+  };
+  const rpVerimTablo = (ml, notu) => {
+    const T = { plan: 0, planli: 0, plansiz: 0, kayitsiz: 0, net: 0, gun: 0, top: 0 };
+    const sat = ml.map(x => { const t = x.t; T.plan += t.plan; T.planli += t.planli; T.plansiz += t.plansiz; T.kayitsiz += t.kayitsiz; T.net += t.net; T.gun += t.gunSay; T.top += x.gl.length;
+      const o = t.plan ? t.net / t.plan : 0;
+      return '<tr><td>' + esc(x.m) + '</td><td class="s">' + t.gunSay + '/' + x.gl.length + '</td><td class="s">' + rpSayi(t.plan) + '</td><td class="s">' + rpSayi(t.planli) + '</td><td class="s">' + rpSayi(t.plansiz) + '</td><td class="s">' + rpSayi(t.kayitsiz) + '</td><td class="s">' + rpSayi(t.net) + '</td><td class="rp-oran"><i style="width:' + Math.min(100, 100 * o) + '%"></i><b>' + rpYuzde(o) + '</b></td></tr>'; }).join('');
+    const o = T.plan ? T.net / T.plan : 0;
+    return '<table class="rp-tablo"><thead><tr><th>Makine</th><th class="s">Kayıt</th><th class="s">Planlanan</th><th class="s">Planlı Dr.</th><th class="s">Plansız Dr.</th><th class="s">Kayıtsız</th><th class="s">Net Çalışma</th><th>Çalışma Oranı</th></tr></thead><tbody>' + sat +
+      '<tr class="rp-top"><td>TOPLAM</td><td class="s">' + T.gun + '/' + T.top + '</td><td class="s">' + rpSayi(T.plan) + '</td><td class="s">' + rpSayi(T.planli) + '</td><td class="s">' + rpSayi(T.plansiz) + '</td><td class="s">' + rpSayi(T.kayitsiz) + '</td><td class="s">' + rpSayi(T.net) + '</td><td class="rp-oran"><i style="width:' + Math.min(100, 100 * o) + '%"></i><b>' + rpYuzde(o) + '</b></td></tr></tbody></table>' +
+      '<p class="rp-dip">' + notu + '</p>';
+  };
+  function raporHtml(v) {
+    const hafta = rpTarih(v.gunler[0].g).slice(0, 5) + ' – ' + rpTarih(v.gunler[v.gunler.length - 1].g);
+    let no = 0;
+    const sayfa = (ust, baslik, alt, ic) => '<section class="rp-sayfa"><div class="rp-ust-yazi">' + esc(ust) + '</div><h2>' + esc(baslik) + '</h2>' + (alt ? '<p class="rp-alt">' + alt + '</p>' : '') +
+      '<div class="rp-ic">' + ic + '</div><div class="rp-not" contenteditable="true" data-bos="Not ekleyin (isteğe bağlı) — PDF’e bu haliyle çıkar"></div><div class="rp-ayak">Hilal Fırça · Haftalık Makine Raporu · ' + hafta + '<span>' + (++no) + '</span></div></section>';
+    const bolumMak = b => (v.makineler[b] || []);
+    const cncB = Object.keys(v.makineler).filter(b => (v.bolumler || []).some(x => x.ad === b && x.cnc));
+    const torB = Object.keys(v.makineler).filter(b => /TORNA/i.test(b));
+    const varMi = x => x.t.gunSay > 0;
+    const cnc = [].concat(...cncB.map(bolumMak)).map(m => rpMakine(v, m)), tor = [].concat(...torB.map(bolumMak)).map(m => rpMakine(v, m));
+    const cncV = cnc.filter(varMi).sort((a, b) => (b.t.plan ? b.t.net / b.t.plan : 0) - (a.t.plan ? a.t.net / a.t.plan : 0)), torV = tor.filter(varMi);
+    const yok = l => l.filter(x => !varMi(x)).map(x => x.m);
+    const planYazi = (() => { const p = v.gunler.map(g => g.plan), ayni = p.slice(0, 4).every(x => x === p[0]); return ayni && p.length === 5 ? 'Pzt–Prş ' + p[0] + ' dk + Cuma ' + p[4] + ' dk = ' + rpSayi(p.reduce((a, b) => a + b, 0)) + ' dk' : rpSayi(p.reduce((a, b) => a + b, 0)) + ' dk'; })();
+    let h = '<section class="rp-sayfa rp-kapak"><div class="rp-kapak-ic"><div class="rp-ust-yazi">HİLAL FIRÇA</div><h1>Haftalık Makine Raporu</h1><p>Değerlendirme dönemi: <b>' + hafta + '</b></p><p>Hazırlanma: ' + rpTarih(rpIso(new Date())) + ' · İş Takip uygulaması kayıtlarından otomatik</p>' +
+      '<p class="rp-dip">CNC: ' + (cncV.map(x => x.m).join(', ') || '—') + '<br>Torna: ' + (torV.map(x => x.m).join(', ') || '—') + '</p></div></section>';
+    no++;
+    const genelOran = (() => { const p = cncV.reduce((s, x) => s + x.t.plan, 0), n = cncV.reduce((s, x) => s + x.t.net, 0); return p ? n / p : 0; })();
+    h += sayfa('CNC MAKİNE ANALİZİ', 'Haftalık Verimlilik', 'Genel çalışma oranı <b>' + rpYuzde(genelOran) + '</b> · her makine için ' + planYazi + ' · süreler dakika',
+      rpVerimTablo(cncV, 'Planlanan süre: günlük çalışma süresi (molalar ve gün sonu temizliği hariç). Kayıtsız: o gün hiç kaydı olmayan makinenin planlanan süresi + operatör başka makineye geçtiğinde makinenin başında kimse olmayan süre. Dr. = duruş.' +
+        (yok(cnc).length ? ' Bu hafta kaydı olmayan: ' + esc(yok(cnc).join(', ')) + '.' : '')));
+    const durTop = {}; cncV.forEach(x => Object.keys(x.dur).forEach(n => durTop[n] = (durTop[n] || 0) + x.dur[n]));
+    const durSum = Object.values(durTop).reduce((a, b) => a + b, 0);
+    const opTop = Object.keys(durTop).filter(n => rpKaynak(n) === 'op').reduce((s, n) => s + durTop[n], 0);
+    h += sayfa('CNC MAKİNE ANALİZİ', 'Duruş Nedenleri', cncV.length + ' makine · toplam ' + rpSayi(durSum) + ' dk duruş · operatör kaynaklı ' + rpYuzde(opTop / Math.max(1, durSum)) + ', istasyon kaynaklı ' + rpYuzde((durSum - opTop - (durTop[CUMA_NAMAZI] || 0)) / Math.max(1, durSum)),
+      rpBarlar(durTop, durSum) + '<p class="rp-dip">Operatör kaynaklı: kişisel ihtiyaç, geç açılış. Operatör yok (başka makinede çalıştım / makine başında kimse yok) istasyon kaynaklı sayılır: operatör başka işe alınmış ya da iş planlanmamış.</p>');
+    const uT = cncV.reduce((s, x) => ({ a: s.a + x.t.adet, d: s.d + x.t.sure, k: s.k + x.t.sip }), { a: 0, d: 0, k: 0 });
+    h += sayfa('CNC MAKİNE ANALİZİ', 'Üretim — Tüm Makineler', 'İş Takip sipariş kayıtları · kapanmış siparişler · süre = siparişin net çalışma süresi (dk)',
+      '<div class="rp-kutular"><div><b>' + rpSayi(uT.a) + '</b><span>Toplam üretim (adet)</span></div><div><b>' + rpSayi(uT.d) + ' dk</b><span>Toplam süre</span></div><div><b>' + uT.k + '</b><span>Sipariş kaydı</span></div><div><b>' + cncV.length + '</b><span>Üretim yapan makine</span></div></div>' +
+      '<table class="rp-tablo"><thead><tr><th>Makine</th><th class="s">Üretim adedi</th><th class="s">Süre (dk)</th><th class="s">Kayıt</th><th class="s">Adet / kayıt</th></tr></thead><tbody>' +
+      cncV.slice().sort((a, b) => b.t.adet - a.t.adet).map(x => '<tr><td>' + esc(x.m) + '</td><td class="s">' + rpSayi(x.t.adet) + '</td><td class="s">' + rpSayi(x.t.sure) + '</td><td class="s">' + x.t.sip + '</td><td class="s">' + (x.t.sip ? (x.t.adet / x.t.sip).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : '—') + '</td></tr>').join('') + '</tbody></table>');
+    const detay = (x, ust, tornaMi) => {
+      const t = x.t, o = t.plan ? t.net / t.plan : 0, dT = Object.values(x.dur).reduce((a, b) => a + b, 0);
+      const eksik = x.gl.filter(g => !g.kayit).map(g => rpGunAd(g.g));
+      let s = sayfa(ust, x.m, t.gunSay + '/' + x.gl.length + ' gün' + (eksik.length ? ' (' + esc(eksik.join(', ')) + ' kayıt yok)' : '') + ' · planlanan ' + rpSayi(t.plan) + ' dk' + (x.ops.length ? ' · operatör ' + esc(x.ops.join(' / ')) : ''),
+        '<div class="rp-kutular"><div><b>' + rpYuzde(o) + '</b><span>Çalışma oranı</span></div><div><b>' + rpSayi(t.net) + ' dk</b><span>Net çalışma</span></div><div><b>' + rpSayi(t.planli) + ' dk</b><span>Planlı duruş</span></div><div><b>' + rpSayi(t.plansiz) + ' dk</b><span>Plansız duruş</span></div><div><b>' + rpSayi(t.adet) + '</b><span>' + (tornaMi ? 'Biten sipariş adedi' : 'Toplam üretim') + '</span></div></div>' +
+        '<div class="rp-iki"><div><h3>Duruş nedenleri</h3>' + (dT ? rpBarlar(x.dur, dT) : '<p class="rp-dip">Duruş yok.</p>') + '</div><div><h3>Günlük üretim</h3><table class="rp-tablo"><thead><tr><th>Gün</th><th class="s">Adet</th><th class="s">Süre dk</th><th class="s">Kayıt</th></tr></thead><tbody>' +
+        x.gl.map(g => g.kayit ? '<tr><td>' + rpGunAd(g.g) + '</td><td class="s">' + rpSayi(g.adet) + '</td><td class="s">' + rpSayi(g.sure) + '</td><td class="s">' + g.sip + '</td></tr>' : '<tr><td>' + rpGunAd(g.g) + '</td><td colspan="3" class="rp-yok">kayıt yok</td></tr>').join('') +
+        '<tr class="rp-top"><td>Toplam</td><td class="s">' + rpSayi(t.adet) + '</td><td class="s">' + rpSayi(t.sure) + '</td><td class="s">' + t.sip + '</td></tr></tbody></table></div></div>');
+      if (tornaMi && x.bag.length) {
+        s += sayfa(ust, x.m + ' — Bağlamalar', 'Her bağlama: yapılan işlemler, taraf, adet ve net süre (duruşlar ve molalar hariç) · parça başı = net ÷ adet',
+          '<table class="rp-tablo rp-sik"><thead><tr><th>Gün</th><th>Sipariş</th><th>Tip / ölçü</th><th>Bağlama</th><th class="s">Saat</th><th class="s">Adet</th><th class="s">Net dk</th><th class="s">Parça başı</th></tr></thead><tbody>' +
+          x.bag.map(b => '<tr><td>' + rpGunAd(b.g) + '</td><td>' + esc(b.sip) + '</td><td>' + esc([b.tip, b.olcu].filter(Boolean).join(' ')) + '</td><td>' + esc(b.islem) + (b.sira ? ' <small>(' + esc(tarafYazi(b.sira)) + ')</small>' : '') + (b.isaret ? '<div class="rp-dip">' + esc(b.isaret) + '</div>' : '') +
+            '</td><td class="s">' + esc(b.bas) + '–' + esc(b.bit || '…') + '</td><td class="s">' + (b.adet === '' ? '—' : rpSayi(b.adet)) + '</td><td class="s">' + (b.net === '' ? '—' : rpSayi(b.net)) + '</td><td class="s">' + (b.pb === '' ? '—' : Number(b.pb).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' dk') + '</td></tr>').join('') + '</tbody></table>');
+      }
+      s += sayfa(ust, x.m + ' — Günlük Döküm', 'Her gün net çalışma (planlanana oranı), duruşlar ve açıklamalar · parantez içinde 15 dk ve üzeri duruşların saatleri',
+        '<table class="rp-tablo rp-dokum"><thead><tr><th>Gün</th><th class="s">Net çalışma</th><th class="s">Duruş</th><th class="s">Adet</th><th>Duruşlar ve açıklamalar</th></tr></thead><tbody>' +
+        x.gl.map(g => { if (!g.kayit) return '<tr><td>' + rpGunAd(g.g) + '</td><td colspan="4" class="rp-yok">kayıt yok</td></tr>';
+          const n = {}, saat = {}; g.duruslar.forEach(d => { n[d.n] = (n[d.n] || 0) + d.sure; if (d.sure >= 15) (saat[d.n] = saat[d.n] || []).push(d.bas + '–' + d.bit); });
+          if (g.bos) n[RP_BOS] = (n[RP_BOS] || 0) + g.bos;
+          const dl = Object.keys(n).filter(k => n[k] > 0).sort((a, b) => n[b] - n[a]).map(k => esc(rpAd(k).charAt(0) + rpAd(k).slice(1).toLocaleLowerCase('tr-TR')) + ' ' + rpSayi(n[k]) + ' dk' + (saat[k] ? ' (' + esc(saat[k].join(', ')) + ')' : '')).join(' · ');
+          const dk = Object.values(n).reduce((a, b) => a + b, 0), ac = [...new Set(g.acik)], nt = [...new Set(g.notlar)];
+          return '<tr><td>' + rpGunAd(g.g) + '</td><td class="s">' + rpSayi(g.net) + '<div class="rp-dip">' + (g.plan ? '%' + Math.round(100 * g.net / g.plan) : '') + '</div></td><td class="s">' + rpSayi(dk) + '</td><td class="s">' + rpSayi(g.adet) + '</td><td>' + (dl || 'duruş yok') +
+            (ac.length ? '<div class="rp-dip">Duruş açıklaması: ' + esc(ac.join(' · ')) + '</div>' : '') + (nt.length ? '<div class="rp-dip">Sipariş notu: ' + esc(nt.join(' · ')) + '</div>' : '') + '</td></tr>'; }).join('') + '</tbody></table>');
+      return s;
+    };
+    cncV.forEach(x => { h += detay(x, 'CNC MAKİNE DETAY', false); });
+    if (torV.length) {
+      h += sayfa('TORNA ANALİZİ', 'Haftalık Verimlilik', 'Torna makineleri · ' + planYazi, rpVerimTablo(torV, (yok(tor).length ? 'Bu hafta kaydı olmayan: ' + esc(yok(tor).join(', ')) + '.' : '')));
+      torV.forEach(x => { h += detay(x, 'TORNA DETAY', true); });
+    }
+    return h;
+  }
+
   $('bPanelG').addEventListener('click', panelGir);
   $('bPanelA').addEventListener('click', panelGir);
   $('pnCik').addEventListener('click', () => { if (kimlik) anaAc(); else { girisDoldur(); goster('ekGiris'); } });
