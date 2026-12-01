@@ -252,6 +252,9 @@ body.tv .mola-bant { font-size: 20px; }
 #ekCncBas .btn-dev { min-height: 64px; font-size: 19px; }
 .nedenler.taraf { grid-template-columns: 1fr 1fr; }
 .nedenler.fazla { grid-template-columns: 1fr; }
+.nedenler.malzeme { grid-template-columns: 1fr 1fr; gap: 14px; }
+.nedenler.malzeme .neden { min-height: 110px; font-size: 24px; text-align: center; }
+.nedenler.malzeme .neden.baska { grid-column: 1 / -1; min-height: 72px; font-size: 19px; border-style: dashed; }
 .nedenler.fazla .neden { min-height: 72px; font-size: 19px; }
 .nedenler.taraf .neden { min-height: 60px; font-size: 18px; font-weight: 600; }
 .uyari-not { color: var(--ink); background: var(--stop-soft); border-left: 4px solid var(--stop); border-radius: var(--r); padding: 10px 14px; margin: 0; font-size: 15px; line-height: 1.45; }
@@ -636,6 +639,12 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     <p class="hata" id="dHata" hidden></p>
   </section>
 
+  <section id="ekMalzeme" hidden>
+    <div><h1>Ne bekleniyor?</h1><p class="sub" id="mzAlt">Malzeme bekleme</p></div>
+    <div class="nedenler malzeme" id="mzSecim" role="group" aria-label="Beklenen malzeme"></div>
+    <button type="button" class="btn btn-ikincil" id="mzGeri">Vazgeç, başka bir neden seçeceğim</button>
+  </section>
+
   <section id="ekBitir" hidden>
     <div><h1>Duruş ne zaman bitti?</h1><p class="sub" id="btAlt"></p></div>
     <p class="uyari" id="btUyari"></p>
@@ -988,7 +997,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   function goster(ad) {
     ekran = ad;
     ['ekYukle', 'ekGiris', 'ekAna', 'ekBaslat', 'ekKapat', 'ekDurus', 'ekBitir', 'ekBosluk', 'ekEkle', 'ekNot', 'ekOzet', 'ekDuzelt', 'ekSifre', 'ekPanel', 'ekPanelGun',
-      'ekIslem', 'ekIslemBitir', 'ekCncBas', 'ekAriza', 'ekFazla', 'ekBeklet', 'ekDevam', 'ekRapor'].forEach(id => $(id).hidden = id !== ad);
+      'ekIslem', 'ekIslemBitir', 'ekCncBas', 'ekAriza', 'ekFazla', 'ekBeklet', 'ekDevam', 'ekRapor', 'ekMalzeme'].forEach(id => $(id).hidden = id !== ad);
     $('altBar').hidden = !ALT[ad];
     if (ALT[ad]) { $('altOnay').textContent = ALT[ad]; $('altOnay').className = 'btn ' + (DUR_EKRAN[ad] ? 'btn-dur' : 'btn-ana'); }
     $('kimBtn').hidden = !kimlik || ad === 'ekGiris' || ad === 'ekPanel' || ad === 'ekPanelGun' || ad === 'ekRapor';
@@ -2031,6 +2040,31 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     return l;
   }
   const CUMA_NAMAZI = 'CUMA NAMAZI';
+  /* ---------- Malzeme bekleme: ne bekleniyor? (seçim açıklamaya yazılır) ---------- */
+  const MALZEME = 'MALZEME BEKLEME', MZ_BASKA = 'Başka malzeme';
+  const MZ_VARSAYILAN = { cnc: ['Taban', 'Kıl', 'Galvaniz tel', 'Matkap ucu'], torna: ['Taban / çubuk / boru', 'Kesici uç'] };
+  const malzemeListesi = () => { const a = AYAR.malzemeTurleri || {}, l = tornaMi() ? a.torna : a.cnc; return l && l.length ? l : MZ_VARSAYILAN[tornaMi() ? 'torna' : 'cnc']; };
+  let mzHedef = null;
+  /** Seçim ekranını açar; seçilen malzeme geri dönülen ekranın açıklama kutusuna yazılır. */
+  function malzemeAc(ekranAd, inputId, kap, iptal) {
+    mzHedef = { ekranAd, inputId, kap, iptal };
+    $('mzSecim').innerHTML = malzemeListesi().map(x => '<button type="button" class="neden" data-deger="' + esc(x) + '">' + esc(x) + '</button>').join('') +
+      '<button type="button" class="neden baska" data-deger="' + MZ_BASKA + '">' + MZ_BASKA + ' (yazacağım)</button>';
+    goster('ekMalzeme');
+  }
+  $('mzSecim').addEventListener('click', e => {
+    const b = e.target.closest('[data-deger]'); if (!b || !mzHedef) return;
+    const h = mzHedef, inp = $(h.inputId); mzHedef = null; goster(h.ekranAd);
+    inp.classList.remove('hatali');
+    if (b.dataset.deger === MZ_BASKA) { inp.value = ''; inp.placeholder = 'Zorunlu: hangi malzeme?'; inp.focus(); }
+    else inp.value = b.dataset.deger;
+  });
+  $('mzGeri').addEventListener('click', () => {
+    const h = mzHedef; mzHedef = null; if (!h) return goster('ekAna');
+    goster(h.ekranAd); $(h.kap).querySelectorAll('.neden').forEach(x => x.setAttribute('aria-pressed', 'false')); h.iptal();
+  });
+  /** Başka nedene geçilince seçicinin yazdığı malzeme adı açıklamadan silinir. */
+  function mzTemizle(inputId) { const i = $(inputId); if (malzemeListesi().indexOf(i.value) >= 0) i.value = ''; }
   function nedenCiz(kap, ekstra) {
     $(kap).innerHTML = nedenListesi().map(n => '<button type="button" class="neden" aria-pressed="false">' + esc(n) + '</button>').join('') +
       (ekstra ? '<button type="button" class="neden uretim" aria-pressed="false" data-deger="URETIM">' + esc(ekstra) + '</button>' : '');
@@ -2059,7 +2093,9 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (mola) $('dMola').textContent = 'Şu an ' + mola.ad.toLocaleLowerCase('tr-TR') + ' (' + mola.bas + '–' + mola.bit + '). Mola süresi zaten düşülüyor; mola için duruş girmeyin. Molada makine arızalandıysa ya da başka bir sebep varsa devam edin.';
     hata('dHata', ''); goster('ekDurus');
   }
-  nedenSecici('dNedenler', n => { durusNeden = n; acikZorunlu('dAcikEt', 'dAcik', n === 'DİĞER'); if (n === 'DİĞER') $('dAcik').focus(); });
+  nedenSecici('dNedenler', n => { durusNeden = n; acikZorunlu('dAcikEt', 'dAcik', n === 'DİĞER' || n === MALZEME);
+    if (n === MALZEME) return malzemeAc('ekDurus', 'dAcik', 'dNedenler', () => { durusNeden = ''; acikZorunlu('dAcikEt', 'dAcik', false); });
+    mzTemizle('dAcik'); if (n === 'DİĞER') $('dAcik').focus(); });
 
   /* ---------- Boşluk ---------- */
   $('bBoslukAcikla').addEventListener('click', () => boslukAc(null));
@@ -2071,7 +2107,9 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     $('bsAlt').textContent = boslukYazi(b) + ' hiçbir sipariş ya da duruşa yazılmadı. Devam etmeden önce bu süreyi açıklayın.';
     hata('bsHata', ''); goster('ekBosluk');
   }
-  nedenSecici('bsNedenler', n => { bsNeden = n; acikZorunlu('bsAcikEt', 'bsAcik', n === 'DİĞER'); });
+  nedenSecici('bsNedenler', n => { bsNeden = n; acikZorunlu('bsAcikEt', 'bsAcik', n === 'DİĞER' || n === MALZEME);
+    if (n === MALZEME) return malzemeAc('ekBosluk', 'bsAcik', 'bsNedenler', () => { bsNeden = ''; acikZorunlu('bsAcikEt', 'bsAcik', false); });
+    mzTemizle('bsAcik'); });
   // Başka makineden/bölümden yeni geçen: boşluk bu kişiye yazılmaz (makine o saatlerde kayıtsız kalır), Kontrol'e not düşer
   $('bsYeniGectim').addEventListener('click', () => {
     const k = K(), b = bosluk(), simdi = new Date(); if (!b) return goster('ekAna');
@@ -2112,7 +2150,9 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     }
     return null;
   }
-  nedenSecici('eNedenler', n => { eNeden = n; acikZorunlu('eAcikEt', 'eAcik', n === 'DİĞER'); });
+  nedenSecici('eNedenler', n => { eNeden = n; acikZorunlu('eAcikEt', 'eAcik', n === 'DİĞER' || n === MALZEME);
+    if (n === MALZEME) return malzemeAc('ekEkle', 'eAcik', 'eNedenler', () => { eNeden = ''; acikZorunlu('eAcikEt', 'eAcik', false); });
+    mzTemizle('eAcik'); });
 
   /* ---------- Siparişe not ---------- */
   const HIZLI_NOT = ['Kıl sorunlu', 'Taban sorunlu', 'Malzeme geç geldi', 'Makine yavaş çalışıyor', 'Zor / karmaşık iş', 'Ayar için destek bekledim'];
@@ -2517,6 +2557,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (ekran === 'ekBosluk') {
       if (!bsNeden) return hata('bsHata', 'Bu sürede ne olduğunu seçin.');
       const ac = $('bsAcik').value.trim();
+      if (bsNeden === MALZEME && !ac) return malzemeAc('ekBosluk', 'bsAcik', 'bsNedenler', () => { bsNeden = ''; });
       if (bsNeden === 'DİĞER' && !ac) { $('bsAcik').classList.add('hatali'); $('bsAcik').focus(); return hata('bsHata', '“DİĞER” seçtiniz; ne olduğunu açıklamaya yazın.'); }
       const b = bosluk();
       hata('bsHata', '');
@@ -2579,6 +2620,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         const dakika = sayi($('eDk').value);
         if (dakika === '' || !Number.isInteger(dakika) || dakika <= 0) { $('eDk').classList.add('hatali'); $('eDk').focus(); return hata('eHata', 'Duruşun yaklaşık kaç dakika sürdüğünü yazın.'); }
         if (dakika > 600) { $('eDk').classList.add('hatali'); return hata('eHata', 'Süre çok uzun. Saatini biliyorsanız “Saatini biliyorum” ile girin.'); }
+        if (eNeden === MALZEME && !ac) return malzemeAc('ekEkle', 'eAcik', 'eNedenler', () => { eNeden = ''; });
         if (eNeden === 'DİĞER' && !ac) { $('eAcik').classList.add('hatali'); return hata('eHata', '“DİĞER” seçtiniz; ne olduğunu açıklamaya yazın.'); }
         const yer = durusYeri(k, dakika, simdi);
         if (!yer) return hata('eHata', k.siparis ? 'Açık sipariş ' + saatYaz(k.siparis.bas) + '’de başladı; bu siparişte ' + dakika + ' dakikalık boş yer yok. Süreyi kontrol edin ya da “Saatini biliyorum” ile girin.'
@@ -2600,6 +2642,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       const bas = saatte(simdi, bv), bit = saatte(simdi, tv);
       if (!(bit > bas)) { $('eBit').classList.add('hatali'); return hata('eHata', 'Bitiş saati başlangıçtan sonra olmalı.'); }
       if (bit > simdi) { $('eBit').classList.add('hatali'); return hata('eHata', 'Bitiş saati şu andan sonra olamaz.'); }
+      if (eNeden === MALZEME && !ac) return malzemeAc('ekEkle', 'eAcik', 'eNedenler', () => { eNeden = ''; });
       if (eNeden === 'DİĞER' && !ac) { $('eAcik').classList.add('hatali'); return hata('eHata', '“DİĞER” seçtiniz; ne olduğunu açıklamaya yazın.'); }
       const cak = (a1, a2, b1, b2) => a1 < b2 && a2 > b1;
       const duruslar = k.gecmis.filter(x => x.tur === 'durus').concat(k.durus ? [{ neden: k.durus.neden, bas: k.durus.bas, bit: simdi.toISOString() }] : []);
@@ -2625,6 +2668,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (ekran === 'ekDurus') {
       if (!durusNeden) return hata('dHata', 'Duruşun nedenini seçin.');
       const ac = $('dAcik').value.trim();
+      if (durusNeden === MALZEME && !ac) return malzemeAc('ekDurus', 'dAcik', 'dNedenler', () => { durusNeden = ''; });
       if (durusNeden === 'DİĞER' && !ac) { $('dAcik').classList.add('hatali'); $('dAcik').focus(); return hata('dHata', '“DİĞER” seçtiniz; ne olduğunu açıklamaya yazın.'); }
       if (k.durus) return hata('dHata', 'Zaten devam eden bir duruş var (' + k.durus.neden + '). Önce onu bitirin.');
       const id = yeniNo('D'), t = simdi.toISOString(), s = k.siparis;
