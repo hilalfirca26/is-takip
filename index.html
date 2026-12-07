@@ -129,6 +129,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 999px; font-weight: 600; opacity: 0;
   transition: opacity .2s, transform .2s; pointer-events: none; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
 .toast.goster { opacity: 1; transform: translate(-50%, 0); }
+.guncelle { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 30;
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r);
+  background: var(--mola); color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.guncelle[hidden] { display: none; }
+.guncelle p { margin: 0; flex: 1; font-weight: 600; line-height: 1.35; }
+.guncelle p small { display: block; font-weight: 400; opacity: .9; }
+.guncelle button { min-height: 52px; padding: 0 22px; border: 0; border-radius: var(--r); background: #fff; color: var(--mola);
+  font: inherit; font-weight: 800; font-size: 1.05rem; letter-spacing: .3px; cursor: pointer; }
 .kart.dur.asim { background: var(--danger-soft); border-color: var(--danger); }
 .kart.dur.asim .sayac, .kart.dur.asim .etk { color: var(--danger); }
 .asim-yazi { margin: 0; font-weight: 600; color: var(--danger); }
@@ -768,6 +776,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   <button class="btn btn-ana" id="altOnay" type="button">Tamam</button>
 </div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="guncelle" id="guncelleBar" role="alert" hidden><p>Uygulamanın yeni sürümü geldi<small>Kayıtların silinmez; açık sipariş ve duruşlar kaldığı yerden devam eder.</small></p><button type="button" id="guncelleBtn">GÜNCELLE</button></div>
 <script>
 (function () {
   'use strict';
@@ -2689,8 +2698,34 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     kurIstek = null; $('kurKutu').hidden = true;
   });
   window.addEventListener('appinstalled', () => { $('kurKutu').hidden = true; toast('Uygulama tablete yüklendi'); });
+  /* ---------- Güncelleme: yeni sürüm gelince ekranda GÜNCELLE düğmesi ---------- */
   if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const ilkKontrolcu = !!navigator.serviceWorker.controller;
+    let swKayit = null, yeniVar = false;
+    const yeniSurumVar = () => {
+      if (yeniVar) return; yeniVar = true;
+      // Üretim paneli (başında kimse olmayan ekran) kendiliğinden yenilenir
+      if (typeof panelZam !== 'undefined' && panelZam) { setTimeout(() => location.reload(), 3000); return; }
+      $('guncelleBar').hidden = false;
+    };
+    const kontrolEt = () => { if (swKayit && navigator.onLine) swKayit.update().catch(() => {}); };
+    navigator.serviceWorker.register('sw.js').then(r => {
+      swKayit = r;
+      if (r.waiting && ilkKontrolcu) yeniSurumVar();
+      r.addEventListener('updatefound', () => {
+        const w = r.installing; if (!w || !ilkKontrolcu) return;
+        w.addEventListener('statechange', () => { if (w.state === 'installed' || w.state === 'activated') yeniSurumVar(); });
+      });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (ilkKontrolcu) yeniSurumVar(); });
+    setInterval(kontrolEt, 15 * 60 * 1000);
+    window.addEventListener('online', kontrolEt);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kontrolEt(); });
+    $('guncelleBtn').addEventListener('click', () => {
+      $('guncelleBtn').disabled = true; $('guncelleBtn').textContent = 'Güncelleniyor…';
+      const w = swKayit && swKayit.waiting; if (w) w.postMessage('atla');
+      setTimeout(() => location.reload(), 600);
+    });
   }
 
   /* ---------- Üretim paneli ---------- */

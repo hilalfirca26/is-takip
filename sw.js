@@ -1,10 +1,12 @@
 /* Hilal Fırça İş Takip – çevrimdışı önbellek */
-const SURUM = 'hf-istakip-41';
+const SURUM = 'hf-istakip-42';
 const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './ikon-192.png', './ikon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
 });
+
+self.addEventListener('message', e => { if (e.data === 'atla') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
