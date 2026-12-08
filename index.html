@@ -493,6 +493,20 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       <div class="alan" id="sStokDigerAlan" hidden><label for="sStokDiger">Ürünün adı<i>*</i></label><input id="sStokDiger" autocomplete="off" placeholder="Hangi ürünün stoğu?"></div>
       <button class="link" id="sStokKapat" type="button">Sipariş numarası gireceğim</button>
     </div>
+    <button class="link" id="sEuroAc" type="button" hidden>Euromak işi yapıyorum (sipariş no yok)</button>
+    <div id="sEuroAlan" hidden>
+      <p class="sub" style="margin:4px 0 12px"><b>Euromak işi</b> · sipariş numarası ve adet sorulmaz; kaç adet yaptığınızı işi bitirince yazacaksınız.</p>
+      <span class="etiket" id="sEuroIsEt">Ne yapılıyor?<i>*</i></span>
+      <div class="secim" role="radiogroup" aria-labelledby="sEuroIsEt" id="sEuroIs">
+        <input type="radio" name="eIs" id="eIs0" value="Krom mil"><label for="eIs0">Krom mil</label>
+        <input type="radio" name="eIs" id="eIs1" value="Transmisyon mili"><label for="eIs1">Transmisyon mili</label>
+        <input type="radio" name="eIs" id="eIs2" value="Plastik silindir işleme"><label for="eIs2">Plastik silindir işleme</label>
+        <input type="radio" name="eIs" id="eIs3" value="Plastik silindir bölme"><label for="eIs3">Plastik silindir bölme</label>
+        <input type="radio" name="eIs" id="eIs4" value="Diğer"><label for="eIs4">Başka bir iş</label>
+      </div>
+      <div class="alan" id="sEuroAdAlan" style="margin-top:12px"><label for="sEuroAd" id="sEuroAdEt">Ne parçası? <small>(biliyorsanız, örn. sıkma mili)</small></label><input id="sEuroAd" autocomplete="off"></div>
+      <button class="link" id="sEuroKapat" type="button">Sipariş numarası gireceğim</button>
+    </div>
     <div id="sTorna" hidden>
       <span class="etiket" id="sTipEt">Ne yapılıyor?<i>*</i></span>
       <div class="secim dortlu" role="radiogroup" aria-labelledby="sTipEt">
@@ -1184,10 +1198,10 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         gun + ' ' + saatYaz(g.bit) + (x.kim && x.kim !== kimlik.personel ? ' · ' + esc(x.kim) : '') + sonIslem(g) + '</span></div><button class="btn btn-ikincil" type="button" data-no="' + esc(g.no) + '">Devam et</button></div>'; }).join('');
     $('kSiparis').hidden = !s; $('bSipBaslat').hidden = !!s;
     const tor = tornaMi(), isl = tor && s ? s.islem : null;
-    const apr = !!(s && s.siparisTip === 'Aparat'); // aparat: bağlama yok, siparişin süresi = aparatın süresi
+    const apr = !!(s && (s.siparisTip === 'Aparat' || euroIsi(s))); // aparat ve Euromak işi: bağlama yok, siparişin süresi = işin süresi
     $('kIslem').hidden = !isl || apr; $('bIslemBaslat').hidden = apr || !(tor && s && !s.islem && !(s.bekleyenBag && d));
     $('kSipSayac').hidden = !!isl && !apr; // tornada tek sayaç: bağlamanınki
-    $('bSipKapat').className = 'btn btn-ana btn-dev';
+    $('bSipKapat').className = 'btn btn-ana btn-dev'; $('bSipKapat').textContent = s && euroIsi(s) ? 'İş bitti, kapat' : 'Siparişi Bitir';
     $('bSipKapat').hidden = !!(isl && !apr); // bağlama sürerken: "Bağlama bitti" ya da "Başka işe geç"
     $('bBeklet').hidden = !s || !!(s && s.mesai);
     $('kMesai').hidden = $('bBiraktim').hidden = !(s && s.mesai);
@@ -1385,7 +1399,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   function olcuYaz(x) { if (x.siparisTip === 'Mil') return (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.boy !== '' && x.boy != null ? 'x' + x.boy : '');
     return x.siparisTip === 'Silindir' ? [x.gobek, x.dis, x.boy].join('x') : (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.gobek !== '' && x.gobek != null ? ' göbek ' + x.gobek : ''); }
   /** "Dairesel Levha PVC Ø150 göbek 10" gibi tek satır. */
-  function tipYazi(x) { return x.siparisTip === 'Aparat' ? 'Aparat · ' + (x.altTip || '') : [x.siparisTip, x.altTip, x.malzeme].filter(Boolean).join(' ') + ' ' + olcuYaz(x); }
+  function tipYazi(x) { return x.altTip === 'Euromak' ? (x.euroIs || [x.siparisTip, x.malzeme].filter(Boolean).join(' ')) + ' ' + olcuYaz(x) : x.siparisTip === 'Aparat' ? 'Aparat · ' + (x.altTip || '') : [x.siparisTip, x.altTip, x.malzeme].filter(Boolean).join(' ') + ' ' + olcuYaz(x); }
   /** Siparişin tipine göre gösterilecek işlemler (Ayarlar - Torna İşlemleri). */
   function islemListesi(tip) { return (AYAR.islemler || VARSAYILAN.islemler).filter(x => !tip || !x.tip || x.tip === 'İkisi de' || x.tip === tip); }
   /** "Alın tornalama + Boylama · 1. taraf" */
@@ -1427,6 +1441,16 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   const secili = n => { const r = document.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; };
   /** Sipariş başlatırken tip, tür, malzeme ve ölçü: {siparisTip, altTip, malzeme, gobek, dis, boy} ya da {hata, alan}. */
   function tornaOlcuOku() {
+    if (euroMod) {
+      const is = secili('eIs'); if (!is) return { hata: 'Ne yapıldığını seçin.' };
+      const e = EURO_IS[is], sil = e.tip === 'Silindir', dig = is === 'Diğer', ad = $('sEuroAd').value.trim();
+      if (dig && !ad) return { hata: 'Ne yapıldığını kısaca yazın.', alan: 'sEuroAd' };
+      const m = { siparisTip: e.tip, altTip: 'Euromak', malzeme: e.mal, euroIs: dig ? ad : is, gobek: sil ? sayi($('sGobek').value) : '', dis: sayi($('sDis').value), boy: sayi($('sBoy').value) };
+      if (sil && !sayiMi(m.gobek)) return { hata: 'İç çapı mm olarak yazın.', alan: 'sGobek' };
+      if (!dig && !sayiMi(m.dis)) return { hata: (sil ? 'Dış çapı' : 'Çapı') + ' mm olarak yazın.', alan: 'sDis' };
+      if (!dig && !sayiMi(m.boy)) return { hata: (is === 'Plastik silindir bölme' ? 'Dilim kalınlığını' : 'Uzunluğu') + ' mm olarak yazın.', alan: 'sBoy' };
+      return m;
+    }
     const tip = secili('sTip'); if (!tip) return { hata: 'Silindir mi dairesel mi, seçin.' };
     const alt = secili('sAlt');
     if (tip === 'Aparat') return alt ? { siparisTip: tip, altTip: alt, malzeme: '', gobek: '', dis: '', boy: '' } : { hata: 'Aparatın hangi makineye yapıldığını seçin.' };
@@ -1446,6 +1470,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (sil && !sayiMi(o.boy)) return { hata: 'Boyu mm olarak yazın.', alan: 'sBoy' };
     return o;
   }
+  let euroMod = false; // Euromak işi modu (aşağıda euroModu)
   /** Seçime göre tür / malzeme / ölçü kutularını gösterir; altDegisti: türe göre göbek çapını hazır doldurur. */
   function tornaTipGoster(altDegisti) {
     const t = secili('sTip');
@@ -1470,6 +1495,18 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       if (v != null && (!$('sGobek').value || gobekOto)) { $('sGobek').value = v; gobekOto = true; }
       else if (v == null && gobekOto) { $('sGobek').value = ''; gobekOto = false; }
     }
+    if (euroMod) { // Euromak: tek seçim (iş); işlem ve tür sorulmaz
+      const is = secili('eIs'), e = EURO_IS[is] || {}, sil = e.tip === 'Silindir', bol = is === 'Plastik silindir bölme', dig = is === 'Diğer';
+      $('sAltAlan').hidden = true; $('sMalzAlan').hidden = true; $('sBaglama').hidden = true; $('sOlcu').hidden = !is;
+      $('aGobek').hidden = !sil; $('aBoy').hidden = !is;
+      document.querySelector('label[for="sGobek"]').innerHTML = 'İç çap (mm)<i>*</i>';
+      document.querySelector('label[for="sBoy"]').innerHTML = (bol ? 'Dilim kalınlığı' : 'Uzunluk') + ' (mm)' + (dig ? '' : '<i>*</i>');
+      $('lDis').innerHTML = (sil ? 'Dış çap' : 'Çap') + ' (mm)' + (dig ? '' : '<i>*</i>');
+      $('sEuroAdEt').innerHTML = dig ? 'Ne yapılıyor? Kısaca yazın<i>*</i>' : 'Ne parçası? <small>(biliyorsanız, örn. sıkma mili)</small>';
+    } else {
+      document.querySelector('label[for="sGobek"]').innerHTML = 'Göbek çapı (mm)<i>*</i>';
+      document.querySelector('label[for="sBoy"]').innerHTML = 'Boy (mm)<i>*</i>';
+    }
   }
   function tornaFormSifirla() {
     ['sTip', 'sMalz'].forEach(n => document.querySelectorAll('input[name="' + n + '"]').forEach(r => r.checked = false));
@@ -1489,6 +1526,8 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     tornaTipGoster();
     document.querySelectorAll('input[name="sAlt"]').forEach(r => r.checked = r.value === p.altTip);
     document.querySelectorAll('input[name="sMalz"]').forEach(r => r.checked = r.value === p.malzeme);
+    if (euroMod) { const is = p.euroIs && EURO_IS[p.euroIs] ? p.euroIs : p.siparisTip === 'Mil' ? (p.malzeme === 'Krom' ? 'Krom mil' : 'Transmisyon mili') : p.siparisTip === 'Silindir' ? (Number(p.boy) <= 50 ? 'Plastik silindir bölme' : 'Plastik silindir işleme') : 'Diğer';
+      document.querySelectorAll('input[name="eIs"]').forEach(r => r.checked = r.value === is); }
     tornaTipGoster();
     $('sGobek').value = p.gobek == null ? '' : p.gobek; $('sDis').value = p.dis == null ? '' : p.dis; $('sBoy').value = p.boy == null ? '' : p.boy; gobekOto = false;
   }
@@ -1614,6 +1653,8 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   /** Yeni bağlama ekranı; bas: önceki bağlama geriye alınarak bittiyse yenisi o andan başlar. */
   function islemSecAc(bas, oneri) {
     const s = K().siparis; if (!s) return goster('ekAna');
+    if (euroIsi(s)) { const ad = s.euroIs || (s.islemler && s.islemler.length ? islemAdi(s.islemler[s.islemler.length - 1]) : 'Euromak işi');
+      islemBaslat(K(), s, { ad, islemler: [ad] }, bas && bas < new Date() ? bas : new Date()); kaydet(); ciz(); goster('ekAna'); return toast(ad + ' · yeni bağlama başladı'); }
     iBas = bas || null;
     const o = oneri || bekleyenOneri(s);
     iBag.ciz(Object.assign({ tip: s.siparisTip }, o));
@@ -1680,7 +1721,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (kapat) {
       goster('ekAna'); ciz(); $('bSipKapat').click();
       if (geri) { $('kpBitisAlan').hidden = false; $('kpBitisAc').hidden = true; $('kpBitis').value = saatYaz(geri); kapatOzet(); }
-      if ($('kpTaraf').hidden) $('kpAdet').value = adet; // 2. işlemi eksikse biten adet zaten hesaplandı
+      if ($('kpTaraf').hidden) $('kpAdet').value = euroIsi(K().siparis) ? euroToplam(K().siparis) : adet; // 2. işlemi eksikse biten adet zaten hesaplandı; Euromak: bağlamaların toplamı
       kalanGoster();
       return;
     }
@@ -1736,8 +1777,9 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     $('bSureNot').textContent = sipGeri ? 'Başlangıç ' + saatYaz(sipGeri) + ' olarak kaydedilecek (kayıt yokken üretim yapıldı). Adet, fire ve delik bilgilerini işi bitirince gireceksiniz.'
       : 'Süre “Siparişi Başlat”a bastığınız anda başlar. Adet, fire ve delik bilgilerini işi bitirince gireceksiniz.';
     $('sAdetIpucu').hidden = true; sAdetOto = false;
-    stokModu(false);
+    stokModu(false); euroModu(false);
     if (devamNo && STOK_ON.test(devamNo)) { stokModu(true); stokUrunSec(devamNo.replace(STOK_ON, '')); }
+    if (devamNo && EURO_ON.test(devamNo) && tornaMi()) { euroModu(true); const a = devamNo.replace(EURO_ON, ''); if (!EURO_IS[a]) $('sEuroAd').value = a; }
     $('sTorna').hidden = !tornaMi();
     tornaFormSifirla();
     $('bSureNot').textContent = tornaMi() ? 'Süre “Siparişi Başlat”a bastığınız anda başlar. Önce ayar işaretliyse ayar sayılır; ayarı bitirince bağlama kendiliğinden başlar.' : $('bSureNot').textContent;
@@ -1777,7 +1819,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   const stokListesi = () => { const l = AYAR.stokUrunleri && AYAR.stokUrunleri.length ? AYAR.stokUrunleri : VARSAYILAN.stokUrunleri; return l.concat(['Diğer']); };
   function stokModu(acik) {
     stokMod = acik; stokUrun = '';
-    $('sNoAlan').hidden = acik; $('sStokAlan').hidden = !acik; $('sStokAc').hidden = acik;
+    $('sNoAlan').hidden = acik; $('sStokAlan').hidden = !acik; $('sStokAc').hidden = acik; $('sEuroAc').hidden = acik || !tornaMi();
     $('sAdetEt').innerHTML = acik ? 'Kaç adet yapılacak <span class="sub">(belliyse)</span>' : 'Yapılacak Adet<i>*</i>';
     $('sStokUrun').innerHTML = stokListesi().map(x => '<button type="button" class="neden" aria-pressed="false" data-urun="' + esc(x) + '">' + esc(x) + '</button>').join('');
     $('sStokDiger').value = ''; $('sStokDiger').classList.remove('hatali'); $('sStokDigerAlan').hidden = true;
@@ -1790,6 +1832,27 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (u === 'Diğer' && ad !== 'Diğer') $('sStokDiger').value = ad;
   }
   $('sStokAc').addEventListener('click', () => { stokModu(true); $('sNo').value = ''; hata('bHata', ''); });
+  /* ---------- Euromak işi (torna): sipariş no ve adet yok; Sipariş No = "EUROMAK - parça" ---------- */
+  const EURO_ON = /^EUROMAK - /, euroIsi = s => !!(s && (s.euromak || EURO_ON.test(String(s.no || ''))));
+  const euroToplam = s => (s.islemler || []).reduce((t, x) => t + (Number(x.adet) || 0), 0);
+  const EURO_IS = { 'Krom mil': { tip: 'Mil', mal: 'Krom' }, 'Transmisyon mili': { tip: 'Mil', mal: 'Transmisyon' }, 'Plastik silindir işleme': { tip: 'Silindir', mal: 'Plastik' },
+    'Plastik silindir bölme': { tip: 'Silindir', mal: 'Plastik' }, 'Diğer': { tip: '', mal: '' } };
+  document.querySelectorAll('input[name="eIs"]').forEach(r => r.addEventListener('change', () => {
+    if (r.value === 'Plastik silindir bölme' && !$('sBoy').value) $('sBoy').value = 30; // genelde 3 cm'e bölünüyor
+    tornaTipGoster(); hata('bHata', ''); }));
+  function euroModu(acik) {
+    if (acik) stokModu(false);
+    euroMod = acik;
+    $('sEuroAlan').hidden = !acik; $('sEuroAc').hidden = acik || !tornaMi(); $('sStokAc').hidden = acik;
+    $('sNoAlan').hidden = acik; $('sAdet').closest('.alan').hidden = acik; $('sAdetNot').hidden = acik;
+    $('sEuroAd').value = ''; document.querySelectorAll('input[name="eIs"]').forEach(r => r.checked = false);
+    document.querySelectorAll('input[name="sTip"]').forEach(r => r.checked = false);
+    $('sTipEt').hidden = acik; $('sTipEt').nextElementSibling.hidden = acik; // silindir / dairesel / mil / aparat sorulmaz
+    if (acik) { ['sGobek', 'sDis', 'sBoy'].forEach(id => { $(id).value = ''; $(id).classList.remove('hatali'); }); }
+    tornaTipGoster();
+  }
+  $('sEuroAc').addEventListener('click', () => { euroModu(true); $('sNo').value = ''; hata('bHata', ''); });
+  $('sEuroKapat').addEventListener('click', () => { euroModu(false); $('sNo').focus(); });
   $('sStokKapat').addEventListener('click', () => { stokModu(false); $('sNo').focus(); });
   $('sStokUrun').addEventListener('click', e => {
     const b = e.target.closest('.neden'); if (!b) return;
@@ -1802,7 +1865,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   /* ---------- Sipariş kapat ---------- */
   $('bSipKapat').addEventListener('click', () => {
     const s = K().siparis; if (!s) return;
-    if (tornaMi() && s.islem && s.siparisTip !== 'Aparat') return islemBitirAc(true); // önce süren bağlama bitirilir
+    if (tornaMi() && s.islem && s.siparisTip !== 'Aparat' && !euroIsi(s)) return islemBitirAc(true); // önce süren bağlama bitirilir (Euromak işinde bağlama yok)
     ['kpAdet', 'kpFire', 'kpNot', 'kpBitis'].concat(cncAlan).forEach(id => { $(id).value = ''; $(id).classList.remove('hatali'); });
     $('sCnc').hidden = !cncMi();
     // Eski sürümde başlangıçta girilmiş delik bilgisi varsa doldur
@@ -1829,6 +1892,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       (delikOnceki ? ' · delik bilgileri önceki kapanıştan dolduruldu, değiştiyse düzeltin' : '');
     const sonIs = (s.islemler || []).slice(-1)[0], bek = tornaMi() ? bekleyenTaraf(s) : [];
     if (sonIs && sonIs.adet !== '' && sonIs.adet != null) $('kpAdet').value = sonIs.adet;
+    if (euroIsi(s)) $('kpAdet').value = ''; // Euromak: adet işin sonunda bir kez sorulur
     $('kpTaraf').hidden = !bek.length;
     if (bek.length) { // 2. işlemi yapılmayan parça bitmiş sayılmaz
       const d = tarafDurumu(s), b = bek[bek.length - 1];
@@ -1838,7 +1902,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         '<br>Öbür tarafı işlenmeyen parça bitmiş sayılmaz. Biten adede sadece iki tarafı da işlenenleri yazın; sipariş yarım kalır, devam ederken öbür taraf hazır gelir.';
     }
     const oz = tornaMi() && s.siparisTip !== 'Aparat' ? islemOzet(s) : null;
-    if (oz && oz.parcali && !bek.length) { // bekleyenden devam edilen sipariş: işlem toplamları
+    if (oz && oz.parcali && !bek.length && !euroIsi(s)) { // bekleyenden devam edilen sipariş: işlem toplamları
       const sa = s.sipAdet === '' || s.sipAdet == null ? null : Number(s.sipAdet);
       $('kpAdet').value = Math.min.apply(null, oz.l.map(x => x.adet));
       $('kpTaraf').hidden = false;
@@ -2021,8 +2085,8 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   function kalanGoster() {
     const s = K().siparis, a = sayi($('kpAdet').value);
     const kal = s ? kalanHesap(s.sipAdet, a) : '';
-    $('kpKalan').hidden = a === '' || isNaN(a) || (kal === '' && !stokIsi(s));
-    if (!$('kpKalan').hidden) $('kpKalan').textContent = stokIsi(s) ? 'Stok işi · sağlam adedin hepsi stoğa yazılır.' : kal > 0 ? 'Yapılacak ' + s.sipAdet + ' adet · kalan ' + kal + ' adet'
+    $('kpKalan').hidden = a === '' || isNaN(a) || (kal === '' && !stokIsi(s) && !euroIsi(s));
+    if (!$('kpKalan').hidden) $('kpKalan').textContent = euroIsi(s) ? 'Euromak işi · ' + a + ' adet olarak kaydedilecek.' : stokIsi(s) ? 'Stok işi · sağlam adedin hepsi stoğa yazılır.' : kal > 0 ? 'Yapılacak ' + s.sipAdet + ' adet · kalan ' + kal + ' adet'
       : a > Number(s.sipAdet) ? 'Yapılacak ' + s.sipAdet + ' adet · ' + (a - Number(s.sipAdet)) + ' adet fazla (kapatınca sorulacak)' : 'Yapılacak adet (' + s.sipAdet + ') tamamlandı.';
   }
   $('kpAdet').addEventListener('input', kalanGoster);
@@ -2439,18 +2503,21 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         const u = stokUrun === 'Diğer' ? $('sStokDiger').value.trim() : stokUrun;
         if (!u) return isaret('sStokDiger', 'Ürünün adını yazın.');
         no = 'STOK - ' + u;
+      } else if (euroMod) {
+        const ad = $('sEuroAd').value.trim(), is = secili('eIs');
+        no = 'EUROMAK - ' + (ad || is || 'iş');
       } else if (!no && !(tornaMi() && secili('sTip') === 'Aparat')) return isaret('sNo', 'Sipariş numarasını yazın.');
-      const sipAdet = sayi($('sAdet').value);
-      if (!(stokMod && sipAdet === '') && (sipAdet === '' || !Number.isInteger(sipAdet) || sipAdet <= 0)) return isaret('sAdet', stokMod ? 'Adet tam sayı olmalı ya da boş bırakın.' : 'Yapılacak adedi yazın.');
+      const sipAdet = euroMod ? '' : sayi($('sAdet').value);
+      if (!euroMod && !(stokMod && sipAdet === '') && (sipAdet === '' || !Number.isInteger(sipAdet) || sipAdet <= 0)) return isaret('sAdet', stokMod ? 'Adet tam sayı olmalı ya da boş bırakın.' : 'Yapılacak adedi yazın.');
       if (k.siparis) return hata('bHata', 'Açık bir sipariş var (' + k.siparis.no + '). Önce onu kapatın.');
       const tv = tornaMi() ? tornaOlcuOku() : null;
       if (tv && tv.hata) return tv.alan ? isaret(tv.alan, tv.hata) : hata('bHata', tv.hata);
       if (!no) no = 'APARAT - ' + (tv && tv.altTip || ''); // aparat siparişsiz yapılabilir
-      const bg = !tornaMi() ? null : tv.siparisTip === 'Aparat' ? { ad: 'Aparat · ' + tv.altTip, islemler: ['Aparat'], sira: '', aciklama: '', ayar: false } : sBag.oku();
+      const bg = !tornaMi() ? null : euroMod ? { ad: tv.euroIs, islemler: [tv.euroIs], sira: '', aciklama: '', ayar: false } : tv.siparisTip === 'Aparat' ? { ad: 'Aparat · ' + tv.altTip, islemler: ['Aparat'], sira: '', aciklama: '', ayar: false } : sBag.oku();
       if (bg && bg.hata) return hata('bHata', bg.hata);
       if (bg && bg.ayar && k.durus) return hata('bHata', 'Devam eden bir duruş var. Önce onu bitirin.');
       const geri = sipGeri, id = yeniNo('S'), t = (geri || simdi).toISOString();
-      const veri = Object.assign({ id, no, t, sipAdet }, stokMod ? { stok: true } : {}, tv || {});
+      const veri = Object.assign({ id, no, t, sipAdet }, stokMod ? { stok: true } : {}, euroMod ? { euromak: true } : {}, tv || {});
       olay(k, 'SB', veri, geri ? { konu: 'Sipariş başlangıcı geriye alındı', aciklama: 'Sipariş ' + no + ' başlangıcı ' + saatYaz(geri) +
         ' olarak girildi (kayıt yokken üretim yapıldığı söylendi), butona ' + saatYaz(simdi) + ' basıldı.' + (sipGeriNot ? ' Not: ' + sipGeriNot : '') } : null);
       k.siparis = Object.assign({ bas: t, bitenDurusDk: 0, isaret: geri ? 'Başlangıç geriye alındı' : '', islemler: [] }, veri);
@@ -2517,7 +2584,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         const a = Math.max(new Date(g.bas).getTime(), b0.getTime()), b2 = Math.min(new Date(g.bit).getTime(), bitis.getTime());
         return t + (b2 > a ? molaHaric(a, b2) : 0);
       }, 0));
-      if (s.islem) s.siparisTip === 'Aparat' ? islemKapatYerel(k, s.islem, bitis, adet, '') : islemKapatYerel(k, s.islem, bitis, '', 'Siparişle birlikte kapatıldı');
+      if (s.islem) s.siparisTip === 'Aparat' || euroIsi(s) ? islemKapatYerel(k, s.islem, bitis, adet, '') : islemKapatYerel(k, s.islem, bitis, '', 'Siparişle birlikte kapatıldı');
       const ev = olay(k, 'SK', Object.assign({ id: s.id, t: bitis.toISOString(), basilan: simdi.toISOString(), adet, fire: fire === '' ? 0 : fire,
         delik: cnc ? del : '', yatay: cnc ? yat : '', dikey: cnc ? dik : '',
         sonuc: sonuc.value, not: $('kpNot').value.trim(), isaret: isaretYazi }, fk && !fk.eksikKapat ? (fk.stoktan ? { stoktan: fk.stoktan } : fk.stok ? { stok: fk.stok } : { sipAdet: fk.sipAdet }) : {},
