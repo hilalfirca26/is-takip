@@ -274,6 +274,8 @@ body.tv .mola-bant { font-size: 20px; }
 .onay-kutu input { width: 26px; height: 26px; min-height: 0; accent-color: var(--stop); flex: none; }
 .onay-kutu:has(input:checked) { border-color: var(--stop); background: var(--stop-soft); }
 .secim.dortlu { grid-template-columns: repeat(4, 1fr); }
+.secim.besli { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 640px) { .secim.besli { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 520px) { .secim.dortlu { grid-template-columns: repeat(2, 1fr); } }
 .so-liste { display: grid; gap: 10px; }
 .so-kart { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; font-size: 15px; }
@@ -509,11 +511,12 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     </div>
     <div id="sTorna" hidden>
       <span class="etiket" id="sTipEt">Ne yapılıyor?<i>*</i></span>
-      <div class="secim dortlu" role="radiogroup" aria-labelledby="sTipEt">
+      <div class="secim besli" role="radiogroup" aria-labelledby="sTipEt">
         <input type="radio" name="sTip" id="sTipS" value="Silindir"><label for="sTipS">Silindir</label>
         <input type="radio" name="sTip" id="sTipD" value="Dairesel"><label for="sTipD">Dairesel</label>
         <input type="radio" name="sTip" id="sTipM" value="Mil"><label for="sTipM">Sadece mil</label>
         <input type="radio" name="sTip" id="sTipA" value="Aparat"><label for="sTipA">Aparat</label>
+        <input type="radio" name="sTip" id="sTipT" value="Tıraşlama"><label for="sTipT">Tıraşlama</label>
       </div>
       <div id="sAltAlan" hidden>
         <span class="etiket" id="sAltEt">Türü<i>*</i></span>
@@ -624,6 +627,10 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     <div class="iki">
       <div class="alan"><label for="kpAdet">Üretim Adedi<i>*</i></label><input id="kpAdet" inputmode="numeric" autocomplete="off"></div>
       <div class="alan"><label for="kpFire">Hatalı / Fire</label><input id="kpFire" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+    </div>
+    <div class="iki" id="kpOlcu" hidden>
+      <div class="alan"><label for="kpDis">Çap (mm)<i>*</i></label><input id="kpDis" inputmode="decimal" autocomplete="off"></div>
+      <div class="alan"><label for="kpBoy">Boy (mm) <small>(silindirde)</small></label><input id="kpBoy" inputmode="decimal" autocomplete="off"></div>
     </div>
     <p class="sub kalan-yazi" id="kpKalan" hidden></p>
     <p class="uyari-not" id="kpBolNot" hidden></p>
@@ -799,6 +806,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   /* Çevrimdışı çalışan iş takip: her şey önce tablete kaydedilir, internet gelince sırayla gönderilir. */
   const API = 'https://script.google.com/macros/s/AKfycbwsWCOgoF5gvOMDBGihc9EsB7q794nTi2q27EfVjbBHU9j0fCvMlsH5Lqu2qBEBjup-/exec';
   const DEPO = 'hf-istakip-cevrimdisi-v1';
+  const TRAS = 'Tıraşlama', bagsiz = x => !!x && (x.siparisTip === 'Aparat' || x.siparisTip === TRAS); // bağlama sorulmayan torna işleri
   const DEVIR_ON = 'Devir → '; // başka makineye devredilen siparişin işareti
   let bkDevirElle = false;
   const DEMO = /claude|localhost/.test(location.hostname) || new URLSearchParams(location.search).has('demo');
@@ -1210,7 +1218,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         gun + ' ' + saatYaz(g.bit) + (x.kim && x.kim !== kimlik.personel ? ' · ' + esc(x.kim) : '') + sonIslem(g) + '</span></div><button class="btn btn-ikincil" type="button" data-no="' + esc(g.no) + '">Devam et</button></div>'; }).join('');
     $('kSiparis').hidden = !s; $('bSipBaslat').hidden = !!s;
     const tor = tornaMi(), isl = tor && s ? s.islem : null;
-    const apr = !!(s && (s.siparisTip === 'Aparat' || euroIsi(s))); // aparat ve Euromak işi: bağlama yok, siparişin süresi = işin süresi
+    const apr = !!(s && (bagsiz(s) || euroIsi(s))); // aparat ve Euromak işi: bağlama yok, siparişin süresi = işin süresi
     $('kIslem').hidden = !isl || apr; $('bIslemBaslat').hidden = apr || !(tor && s && !s.islem && !(s.bekleyenBag && d));
     $('kSipSayac').hidden = !!isl && !apr; // tornada tek sayaç: bağlamanınki
     $('bSipKapat').className = 'btn btn-ana btn-dev'; $('bSipKapat').textContent = s && euroIsi(s) ? 'İş bitti, kapat' : 'Siparişi Bitir';
@@ -1242,11 +1250,11 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   function gunSonuKontrol() {
     const k = K(), s = k.siparis; if (!s || izleme() || s.mesai) return false;
     const gs = gunSonuBas(s.bas), now = new Date();
-    if (tornaMi() && s.siparisTip !== 'Aparat' && gunAnahtar(s.bas) !== gunAnahtar(now)) return false; // ertesi gün: sabahKontrol sorar
+    if (tornaMi() && !bagsiz(s) && gunAnahtar(s.bas) !== gunAnahtar(now)) return false; // ertesi gün: sabahKontrol sorar
     if (!(now >= gs) || !(new Date(s.bas) < gs) || s.gunSonuSoruldu === gunAnahtar(now)) return false;
     s.gunSonuSoruldu = gunAnahtar(now); kaydet();
     gsModu = true; gsZaman = gs; gsSaat = saatYaz(gs);
-    if (tornaMi() && s.siparisTip !== 'Aparat') { bekletAc('gunsonu'); return true; }
+    if (tornaMi() && !bagsiz(s)) { bekletAc('gunsonu'); return true; }
     $('bSipKapat').click();
     return true;
   }
@@ -1411,7 +1419,8 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   function olcuYaz(x) { if (x.siparisTip === 'Mil') return (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.boy !== '' && x.boy != null ? 'x' + x.boy : '');
     return x.siparisTip === 'Silindir' ? [x.gobek, x.dis, x.boy].join('x') : (x.dis !== '' && x.dis != null ? 'Ø' + x.dis : '') + (x.gobek !== '' && x.gobek != null ? ' göbek ' + x.gobek : ''); }
   /** "Dairesel Levha PVC Ø150 göbek 10" gibi tek satır. */
-  function tipYazi(x) { return x.altTip === 'Euromak' ? (x.euroIs || [x.siparisTip, x.malzeme].filter(Boolean).join(' ')) + ' ' + olcuYaz(x) : x.siparisTip === 'Aparat' ? 'Aparat · ' + (x.altTip || '') : [x.siparisTip, x.altTip, x.malzeme].filter(Boolean).join(' ') + ' ' + olcuYaz(x); }
+  function tipYazi(x) { if (x.siparisTip === TRAS) return TRAS + (x.dis !== '' && x.dis != null ? ' · Ø' + x.dis + (x.boy !== '' && x.boy != null ? 'x' + x.boy : '') : '');
+    return x.altTip === 'Euromak' ? (x.euroIs || [x.siparisTip, x.malzeme].filter(Boolean).join(' ')) + ' ' + olcuYaz(x) : x.siparisTip === 'Aparat' ? 'Aparat · ' + (x.altTip || '') : [x.siparisTip, x.altTip, x.malzeme].filter(Boolean).join(' ') + ' ' + olcuYaz(x); }
   /** Siparişin tipine göre gösterilecek işlemler (Ayarlar - Torna İşlemleri). */
   function islemListesi(tip) { return (AYAR.islemler || VARSAYILAN.islemler).filter(x => !tip || !x.tip || x.tip === 'İkisi de' || x.tip === tip); }
   /** "Alın tornalama + Boylama · 1. taraf" */
@@ -1465,6 +1474,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     }
     const tip = secili('sTip'); if (!tip) return { hata: 'Silindir mi dairesel mi, seçin.' };
     const alt = secili('sAlt');
+    if (tip === TRAS) return { siparisTip: tip, altTip: '', malzeme: '', gobek: '', dis: '', boy: '' }; // ölçü kapanışta sorulur
     if (tip === 'Aparat') return alt ? { siparisTip: tip, altTip: alt, malzeme: '', gobek: '', dis: '', boy: '' } : { hata: 'Aparatın hangi makineye yapıldığını seçin.' };
     if (tip === 'Mil') { // sadece mil işleniyor: taban türü ve göbek sorulmaz
       const m = { siparisTip: tip, altTip: '', malzeme: '', gobek: '', dis: sayi($('sDis').value), boy: sayi($('sBoy').value) };
@@ -1486,9 +1496,10 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   /** Seçime göre tür / malzeme / ölçü kutularını gösterir; altDegisti: türe göre göbek çapını hazır doldurur. */
   function tornaTipGoster(altDegisti) {
     const t = secili('sTip');
-    const mil = t === 'Mil';
-    $('sAltAlan').hidden = !t || mil; $('sBaglama').hidden = !t || t === 'Aparat'; // aparatta işlem sorulmaz, sadece süre
-    if (t && t !== 'Aparat') sBag.tipDegisti(t);
+    const mil = t === 'Mil', tras = t === TRAS;
+    $('sAltAlan').hidden = !t || mil || tras; $('sBaglama').hidden = !t || t === 'Aparat' || tras; // aparatta ve tıraşlamada işlem sorulmaz, sadece süre
+    if (t && t !== 'Aparat' && !tras) sBag.tipDegisti(t);
+    if (!euroMod) { $('sAdet').closest('.alan').hidden = tras; $('sAdetNot').hidden = tras || $('sAdetNot').hidden; }
     if (t && $('sAlt').dataset.tip !== t) {
       $('sAlt').dataset.tip = t;
       $('sAltEt').innerHTML = t === 'Aparat' ? 'Hangi makineye aparat?<i>*</i>' : 'Türü<i>*</i>';
@@ -1496,9 +1507,9 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       $('sAlt').innerHTML = altListe(t).map((a, i) => '<input type="radio" name="sAlt" id="sAlt' + i + '" value="' + esc(a) + '"><label for="sAlt' + i + '">' + esc(a) + '</label>').join('');
     }
     const alt = secili('sAlt'), sil = t === 'Silindir';
-    $('sNoEt').innerHTML = t === 'Aparat' ? 'Sipariş No <small>(aparatta zorunlu değil)</small>' : 'Sipariş No<i>*</i>';
+    $('sNoEt').innerHTML = t === 'Aparat' ? 'Sipariş No <small>(aparatta zorunlu değil)</small>' : tras ? 'Sipariş No <small>(tıraşlamada zorunlu değil)</small>' : 'Sipariş No<i>*</i>';
     $('sMalzAlan').hidden = mil || alt !== 'Levha';
-    $('sOlcu').hidden = mil ? false : !alt || t === 'Aparat'; // aparatta ölçü sorulmaz
+    $('sOlcu').hidden = mil ? false : !alt || t === 'Aparat' || tras; // aparatta ölçü sorulmaz, tıraşlamada kapanışta
     $('aGobek').hidden = mil || (!sil && alt === 'Yeni kalıp');
     $('aBoy').hidden = !sil && !mil;
     $('lDis').innerHTML = (mil ? 'Mil çapı' : sil ? 'Dış çap' : 'Çap') + ' (mm)<i>*</i>';
@@ -1886,7 +1897,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   /* ---------- Sipariş kapat ---------- */
   $('bSipKapat').addEventListener('click', () => {
     const s = K().siparis; if (!s) return;
-    if (tornaMi() && s.islem && s.siparisTip !== 'Aparat' && !euroIsi(s)) return islemBitirAc(true); // önce süren bağlama bitirilir (Euromak işinde bağlama yok)
+    if (tornaMi() && s.islem && !bagsiz(s) && !euroIsi(s)) return islemBitirAc(true); // önce süren bağlama bitirilir (Euromak işinde bağlama yok)
     ['kpAdet', 'kpFire', 'kpNot', 'kpBitis'].concat(cncAlan).forEach(id => { $(id).value = ''; $(id).classList.remove('hatali'); });
     $('sCnc').hidden = !cncMi();
     // Eski sürümde başlangıçta girilmiş delik bilgisi varsa doldur
@@ -1914,6 +1925,9 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     const sonIs = (s.islemler || []).slice(-1)[0], bek = tornaMi() ? bekleyenTaraf(s) : [];
     if (sonIs && sonIs.adet !== '' && sonIs.adet != null) $('kpAdet').value = sonIs.adet;
     if (euroIsi(s)) $('kpAdet').value = ''; // Euromak: adet işin sonunda bir kez sorulur
+    const trs = s.siparisTip === TRAS;
+    $('kpOlcu').hidden = !trs;
+    if (trs) { $('kpAdet').value = ''; $('kpDis').value = s.dis == null ? '' : s.dis; $('kpBoy').value = s.boy == null ? '' : s.boy; ['kpDis', 'kpBoy'].forEach(id => $(id).classList.remove('hatali')); }
     $('kpTaraf').hidden = !bek.length;
     if (bek.length) { // 2. işlemi yapılmayan parça bitmiş sayılmaz
       const d = tarafDurumu(s), b = bek[bek.length - 1];
@@ -1922,7 +1936,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       $('kpTaraf').innerHTML = bek.map(x => '<b>' + esc(x.ad) + '</b>: ilk taraf ' + x.b1 + ' adet, öbür taraf ' + x.b2 + ' adet').join('<br>') +
         '<br>Öbür tarafı işlenmeyen parça bitmiş sayılmaz. Biten adede sadece iki tarafı da işlenenleri yazın; sipariş yarım kalır, devam ederken öbür taraf hazır gelir.';
     }
-    const oz = tornaMi() && s.siparisTip !== 'Aparat' ? islemOzet(s) : null;
+    const oz = tornaMi() && !bagsiz(s) ? islemOzet(s) : null;
     if (oz && oz.parcali && !bek.length && !euroIsi(s)) { // bekleyenden devam edilen sipariş: işlem toplamları
       const sa = s.sipAdet === '' || s.sipAdet == null ? null : Number(s.sipAdet);
       $('kpAdet').value = Math.min.apply(null, oz.l.map(x => x.adet));
@@ -1970,7 +1984,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       $('bkAdetNot').hidden = !i.onceki; if (i.onceki) $('bkAdetNot').textContent = 'Önceden ' + i.onceki + ' adet yazılmıştı; sadece bu bölümde bitenleri yazın.';
     }
     $('bBkMesai').hidden = mod !== 'gunsonu';
-    const dvr = mod === 'park' && tornaMi() && s.siparisTip !== 'Aparat' ? devirMakineleri() : [];
+    const dvr = mod === 'park' && tornaMi() && !bagsiz(s) ? devirMakineleri() : [];
     $('bkDevirAlan').hidden = !dvr.length; $('bkDevirAdetAlan').hidden = true; $('bkDevirAdet').value = ''; $('bkDevirAdet').classList.remove('hatali'); bkDevirElle = false;
     $('bkDevir').innerHTML = [''].concat(dvr).map((m, n) => '<input type="radio" name="bkDevir" id="bkDv' + n + '" value="' + esc(m) + '"' + (n ? '' : ' checked') + '><label for="bkDv' + n + '">' +
       (m ? esc(m) + ' yapacak (oraya devret)' : 'Bu makinede bekleyecek') + '</label>').join('');
@@ -1980,12 +1994,12 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   }
   $('bBeklet').addEventListener('click', () => {
     const s = K().siparis; if (!s) return;
-    if (tornaMi() && s.siparisTip !== 'Aparat') return bekletAc('park');
+    if (tornaMi() && !bagsiz(s)) return bekletAc('park');
     kapatBeklet('park');
   });
   $('bBiraktim').addEventListener('click', () => {
     const s = K().siparis; if (!s) return;
-    if (tornaMi() && s.siparisTip !== 'Aparat') return bekletAc('birak');
+    if (tornaMi() && !bagsiz(s)) return bekletAc('birak');
     kapatBeklet('birak');
   });
   $('bBkMesai').addEventListener('click', () => { const s = K().siparis; if (s) s.mesai = true; bkMod = ''; gsModu = false; kaydet(); goster('ekAna'); ciz(); toast('Bırakınca “Bıraktım”a bas'); });
@@ -2083,7 +2097,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (izleme()) return false;
     const k = K(), s = k.siparis, bugun = gunAnahtar(Date.now());
     if (s) {
-      if (!tornaMi() || s.siparisTip === 'Aparat' || gunAnahtar(s.bas) === bugun || s.dunSoruldu === bugun || bolumTespit(k, s)) return false;
+      if (!tornaMi() || bagsiz(s) || gunAnahtar(s.bas) === bugun || s.dunSoruldu === bugun || bolumTespit(k, s)) return false;
       s.dunSoruldu = bugun; kaydet(); bekletAc('dun'); return true;
     }
     const x = yarimKalanlar().find(y => y.g.devamSor && gunAnahtar(y.g.bit) !== bugun && y.g.devamSoruldu !== bugun && y.kim === kimlik.personel);
@@ -2091,7 +2105,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     x.g.devamSoruldu = bugun; kaydet(); devamAc(x.g, true); return true;
   }
   function devamAc(g, sabah) {
-    dvG = g; const p = g.park, tor = tornaMi() && g.siparisTip !== 'Aparat', sa = g.sipAdet !== '' && g.sipAdet != null ? g.sipAdet : '';
+    dvG = g; const p = g.park, tor = tornaMi() && !bagsiz(g), sa = g.sipAdet !== '' && g.sipAdet != null ? g.sipAdet : '';
     $('dvBaslik').textContent = sabah ? 'Dünden devam' : 'Bekleyen işe dönüş';
     $('dvAlt').textContent = etiket();
     $('dvSip').textContent = 'Sipariş ' + g.no + (g.siparisTip ? ' · ' + tipYazi(g) : '') + (sa !== '' ? ' · ' + sa + ' adet' : '');
@@ -2113,7 +2127,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (k.siparis) { goster('ekAna'); ciz(); return toast('Açık bir sipariş var (' + k.siparis.no + ')'); }
     if (bosluk()) { devamSecim = hangi; return boslukAc('devam'); }
     devamSecim = '';
-    if (!tornaMi() || g.siparisTip === 'Aparat') { dvG = null; devamNo = g.no; return siparisFormu(); }
+    if (!tornaMi() || bagsiz(g)) { dvG = null; devamNo = g.no; return siparisFormu(); }
     const simdi = new Date(), id = yeniNo('S'), t = simdi.toISOString();
     const veri = { id, no: g.no, t, sipAdet: g.sipAdet === '' || g.sipAdet == null ? '' : Number(g.sipAdet), siparisTip: g.siparisTip || '', altTip: g.altTip || '', malzeme: g.malzeme || '', gobek: g.gobek, dis: g.dis, boy: g.boy };
     if (STOK_ON.test(String(g.no))) veri.stok = true;
@@ -2565,14 +2579,15 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       } else if (euroMod) {
         const ad = $('sEuroAd').value.trim(), is = secili('eIs');
         no = 'EUROMAK - ' + (ad || is || 'iş');
-      } else if (!no && !(tornaMi() && secili('sTip') === 'Aparat')) return isaret('sNo', 'Sipariş numarasını yazın.');
-      const sipAdet = euroMod ? '' : sayi($('sAdet').value);
-      if (!euroMod && !(stokMod && sipAdet === '') && (sipAdet === '' || !Number.isInteger(sipAdet) || sipAdet <= 0)) return isaret('sAdet', stokMod ? 'Adet tam sayı olmalı ya da boş bırakın.' : 'Yapılacak adedi yazın.');
+      } else if (!no && !(tornaMi() && (secili('sTip') === 'Aparat' || secili('sTip') === TRAS))) return isaret('sNo', 'Sipariş numarasını yazın.');
+      const trasSec = tornaMi() && !euroMod && !stokMod && secili('sTip') === TRAS;
+      const sipAdet = euroMod || trasSec ? '' : sayi($('sAdet').value);
+      if (!euroMod && !trasSec && !(stokMod && sipAdet === '') && (sipAdet === '' || !Number.isInteger(sipAdet) || sipAdet <= 0)) return isaret('sAdet', stokMod ? 'Adet tam sayı olmalı ya da boş bırakın.' : 'Yapılacak adedi yazın.');
       if (k.siparis) return hata('bHata', 'Açık bir sipariş var (' + k.siparis.no + '). Önce onu kapatın.');
       const tv = tornaMi() ? tornaOlcuOku() : null;
       if (tv && tv.hata) return tv.alan ? isaret(tv.alan, tv.hata) : hata('bHata', tv.hata);
-      if (!no) no = 'APARAT - ' + (tv && tv.altTip || ''); // aparat siparişsiz yapılabilir
-      const bg = !tornaMi() ? null : euroMod ? { ad: tv.euroIs, islemler: [tv.euroIs], sira: '', aciklama: '', ayar: false } : tv.siparisTip === 'Aparat' ? { ad: 'Aparat · ' + tv.altTip, islemler: ['Aparat'], sira: '', aciklama: '', ayar: false } : sBag.oku();
+      if (!no) no = tv && tv.siparisTip === TRAS ? 'TIRAŞLAMA' : 'APARAT - ' + (tv && tv.altTip || ''); // aparat ve tıraşlama siparişsiz yapılabilir
+      const bg = !tornaMi() ? null : euroMod ? { ad: tv.euroIs, islemler: [tv.euroIs], sira: '', aciklama: '', ayar: false } : tv.siparisTip === 'Aparat' ? { ad: 'Aparat · ' + tv.altTip, islemler: ['Aparat'], sira: '', aciklama: '', ayar: false } : tv.siparisTip === TRAS ? { ad: TRAS, islemler: [TRAS], sira: '', aciklama: '', ayar: false } : sBag.oku();
       if (bg && bg.hata) return hata('bHata', bg.hata);
       if (bg && bg.ayar && k.durus) return hata('bHata', 'Devam eden bir duruş var. Önce onu bitirin.');
       const geri = sipGeri, id = yeniNo('S'), t = (geri || simdi).toISOString();
@@ -2597,6 +2612,10 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       if (adet === '' || !Number.isInteger(adet) || adet < 0) return isaret('kpAdet', 'Üretilen adedi yazın.');
       if (fire !== '' && (!Number.isInteger(fire) || fire < 0)) return isaret('kpFire', 'Fire adedi tam sayı olmalı.');
       if (fire !== '' && fire > adet) return isaret('kpFire', 'Fire adedi üretim adedinden büyük olamaz.');
+      const trsO = !$('kpOlcu').hidden ? { dis: sayi($('kpDis').value), boy: sayi($('kpBoy').value) } : null;
+      if (trsO && !sayiMi(trsO.dis)) return isaret('kpDis', 'Tıraşlanan fırçanın çapını mm olarak yazın.');
+      if (trsO && trsO.boy !== '' && !sayiMi(trsO.boy)) return isaret('kpBoy', 'Boy mm olarak yazılmalı (dairesel ise boş bırakın).');
+      if (trsO) { s.dis = trsO.dis; s.boy = trsO.boy; }
       const cnc = !$('sCnc').hidden, del = sayi($('sDelik').value), yat = sayi($('sYatay').value), dik = sayi($('sDikey').value);
       if (cnc && (del === '' || !Number.isInteger(del) || del < 0)) return isaret('sDelik', 'Delik sayısını tam sayı olarak yazın.');
       if (cnc && yat !== '' && isNaN(yat)) return isaret('sYatay', 'Yatay mesafe sayı olmalı (ör. 12,5).');
@@ -2643,10 +2662,11 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
         const a = Math.max(new Date(g.bas).getTime(), b0.getTime()), b2 = Math.min(new Date(g.bit).getTime(), bitis.getTime());
         return t + (b2 > a ? molaHaric(a, b2) : 0);
       }, 0));
-      if (s.islem) s.siparisTip === 'Aparat' || euroIsi(s) ? islemKapatYerel(k, s.islem, bitis, adet, '') : islemKapatYerel(k, s.islem, bitis, '', 'Siparişle birlikte kapatıldı');
+      if (s.islem && trsO) { s.islem.dis = trsO.dis; s.islem.boy = trsO.boy; }
+      if (s.islem) bagsiz(s) || euroIsi(s) ? islemKapatYerel(k, s.islem, bitis, adet, '') : islemKapatYerel(k, s.islem, bitis, '', 'Siparişle birlikte kapatıldı');
       const ev = olay(k, 'SK', Object.assign({ id: s.id, t: bitis.toISOString(), basilan: simdi.toISOString(), adet, fire: fire === '' ? 0 : fire,
         delik: cnc ? del : '', yatay: cnc ? yat : '', dikey: cnc ? dik : '',
-        sonuc: sonuc.value, not: $('kpNot').value.trim(), isaret: isaretYazi }, fk && !fk.eksikKapat ? (fk.stoktan ? { stoktan: fk.stoktan } : fk.stok ? { stok: fk.stok } : { sipAdet: fk.sipAdet }) : {},
+        sonuc: sonuc.value, not: $('kpNot').value.trim(), isaret: isaretYazi }, trsO ? { olcu: { siparisTip: TRAS, dis: trsO.dis, boy: trsO.boy } } : {}, fk && !fk.eksikKapat ? (fk.stoktan ? { stoktan: fk.stoktan } : fk.stok ? { stok: fk.stok } : { sipAdet: fk.sipAdet }) : {},
         bol ? { bol: { id: bol.id, bas: bol.bas.toISOString(), eskiBit: bol.eskiBit.toISOString() } } : {}), kontrol);
       if (bol) { // yerelde de ikiye böl: eski gün kısmı yarım, bugünkü bağlama ve duruşlar yeni kayda
         const eskiIsl = (s.islemler || []).filter(i => !(i.bas && new Date(i.bas) >= bol.bas));
