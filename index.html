@@ -971,7 +971,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
   /** Bugünkü kapanmış kayıtları tablodaki hâliyle eşitler (yönetici düzeltmeleri, bölünen siparişler tablete de yansır). Gönderilmeyi bekleyen kayıt varken çalışmaz. */
   let esitSon = 0;
   async function gunEsitle(zorla) {
-    if (DEMO || !kimlik || denemeMi(kimlik) || S.kuyruk.length || senkronda || !navigator.onLine) return;
+    if (DEMO || !kimlik || S.kuyruk.length || senkronda || !navigator.onLine) return;
     if (!zorla && Date.now() - esitSon < 5 * 60000) return;
     esitSon = Date.now();
     const kim = kimlik, g = new Date();
@@ -984,9 +984,10 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
     if (!j || !j.ok || S.kuyruk.length || kimlik !== kim) return;
     const k = K(); if (!k) return;
     if (Array.isArray(j.devirler) && kim.makine) {
-      const yeni = { makine: kim.makine, liste: j.devirler };
+      const yeni = { makine: kim.makine, deneme: denemeMi(kim), liste: j.devirler };
       if (JSON.stringify(yeni) !== JSON.stringify(S.devir || null)) { S.devir = yeni; kaydet(); if (ekran === 'ekAna') ciz(); }
     }
+    if (denemeMi(kim)) return; // deneme kişisi: sunucudan yalnızca kendi devirleri alınır, kayıtlar eşitlenmez
     const notlar = t => String(t || '').split(' | ').filter(Boolean).map(m => ({ metin: m }));
     const uzak = (j.siparisler || []).filter(x => !x.acik).map(x => Object.assign({ tur: 'siparis', notlar: notlar(x.not) }, x))
       .concat((j.duruslar || []).filter(x => !x.acik).map(x => Object.assign({ tur: 'durus' }, x)));
@@ -1782,7 +1783,7 @@ body.rapor-acik main.in, body.rapor-acik .top .in { max-width: 1180px; }
       o.gecmis.forEach(g => { if (g.tur !== 'siparis') return; const n = String(g.no); if (!son[n] || g.bit > son[n].g.bit) son[n] = { g, kim: o.kim.personel }; });
     });
     const l = Object.keys(son).map(n => son[n]).filter(x => !acik.has(String(x.g.no)) && x.g.sonuc === 'Yarım bırakıldı' && gecen(x.g.bit) < 14 * 86400000 && String(x.g.isaret || '').indexOf(DEVIR_ON) < 0);
-    const dv = k.kim.makine && S.devir && S.devir.makine === k.kim.makine ? S.devir.liste || [] : [];
+    const dv = k.kim.makine && S.devir && S.devir.makine === k.kim.makine && !!S.devir.deneme === denemeMi(k.kim) ? S.devir.liste || [] : [];
     dv.forEach(d => {
       const n = String(d.no); if (acik.has(n) || (son[n] && String(son[n].g.bas || '') >= String(d.bit || ''))) return; // bu makinede başlanmış
       const sa = d.kalan === '' || d.kalan == null ? '' : Number(d.kalan);
